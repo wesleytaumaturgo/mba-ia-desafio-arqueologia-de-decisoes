@@ -2,7 +2,10 @@
 
 - **Status:** Accepted
 - **Data:** 2020-03-10
-- **Relações:** nenhuma registrada nesta etapa. Em 2023 este canal passou a fallback do WhatsApp (`16d93d2`); a decisão que o altera será registrada em ADR posterior da série, e a ligação entre as duas entra quando ela existir.
+- **Relações:**
+  - Amended by: [ADR-014: WhatsApp (Cloud API direta) como canal principal dos lembretes, com SMS de fallback e opt-in](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md)
+
+Em 2023 este canal passou a fallback do WhatsApp (`16d93d2`), pela decisão da ADR-014; o SMS continua em uso, por isso esta ADR segue Accepted.
 
 ## Contexto
 

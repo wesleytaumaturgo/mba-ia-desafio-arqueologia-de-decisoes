@@ -2,7 +2,8 @@
 
 - **Status:** Accepted
 - **Data:** 2021-08-10
-- **Relações:** nenhuma. A decisão tomada na mesma conversa sobre as sessões está na [ADR-011](ADR-011-sessoes-no-redis.md), que declara a relação com esta.
+- **Relações:**
+  - Relates to: [ADR-011: Sessões no Redis](ADR-011-sessoes-no-redis.md)
 
 ## Contexto
 

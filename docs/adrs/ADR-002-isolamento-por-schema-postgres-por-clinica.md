@@ -1,8 +1,11 @@
 # ADR-002: Isolamento dos dados por schema Postgres por clínica
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Data:** 2019-04-02
-- **Relações:** nenhuma registrada nesta etapa. O modelo foi encerrado em 2022 (`827b1b7`, "refactor: remove schema por clínica"); a decisão que o encerra será registrada em ADR posterior da série, e a ligação entre as duas e a mudança de status desta ADR entram quando ela existir.
+- **Relações:**
+  - Superseded by: [ADR-013: Schema único com `tenant_id` e escopo global, no lugar de um schema por clínica](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md)
+
+O modelo foi encerrado em 2022 (`827b1b7`, "refactor: remove schema por clínica"), pela decisão registrada na ADR-013.
 
 ## Contexto
 
@@ -39,7 +42,7 @@ Segundo `docs/ARQUITETURA.md`, o schema `public` guarda só o que é comum (a ta
 
 - A ata registra, já em 2019, que seria preciso "um jeito de rodar as migrations em todos os schemas e de criar o schema quando uma clínica nova entrar"; ficou com Rafael. Surgiram daí `tenants:migrate` e `tenants:criar`.
 - Regra de convenção que o documento de 2019 registra: toda migration nova de tabela da clínica vai para `database/migrations/tenant`; se for para a pasta normal, a tabela é criada só no `public` e a tela quebra (`docs/ARQUITETURA.md`).
-- Efeito que o modelo teve depois, descrito em fonte posterior: em 2022-04-12 o `tenants:migrate` percorreu 380 schemas em sequência e levou cerca de 5h30 (`docs/postmortems/2022-04-12-deploy-travado.md`, seção Causa raiz). O postmortem registra o fato; o que o time decidiu em seguida não é matéria desta ADR.
+- Efeito que o modelo teve depois, descrito em fonte posterior: em 2022-04-12 o `tenants:migrate` percorreu 380 schemas em sequência e levou cerca de 5h30 (`docs/postmortems/2022-04-12-deploy-travado.md`, seção Causa raiz). O postmortem registra o fato; o que o time decidiu em seguida é matéria da ADR-013, que substitui esta.
 
 ## Evidências
 

@@ -45,7 +45,7 @@ No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `ro
 
 ## Divergências entre fontes
 
-- **Onde ficam os tokens.** O Slack de 2021-02-18 diz que a tabela fica no schema da clínica, com o header `X-Clinica`. O HEAD não usa mais isso: `9356b12` (2022-07-12, "fix(api): tenant identificado pelo dono do token") removeu o middleware `IdentificarTenantPorCabecalho` e o tenant passa a ser identificado pelo dono do token. Adotado o Slack para a decisão de 2021, que vale para 2021; a mudança de 2022 vem do fim do schema por clínica e fica registrada na ADR dessa decisão.
+- **Onde ficam os tokens.** O Slack de 2021-02-18 diz que a tabela fica no schema da clínica, com o header `X-Clinica`. O HEAD não usa mais isso: `9356b12` (2022-07-12, "fix(api): tenant identificado pelo dono do token") removeu o middleware `IdentificarTenantPorCabecalho` e o tenant passa a ser identificado pelo dono do token. Adotado o Slack para a decisão de 2021, que vale para 2021; a mudança de 2022 vem do fim do schema por clínica e fica registrada na [ADR-013](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md).
 
 ## Needs Input
 
