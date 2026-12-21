@@ -4,6 +4,7 @@
 - **Data:** 2021-02-17
 - **Relações:**
   - Depends on: [ADR-007: API REST versionada na URL (`/api/v1`) dentro do mesmo monólito](ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md)
+  - Depends on: [ADR-002: Isolamento dos dados por schema Postgres por clínica](ADR-002-isolamento-por-schema-postgres-por-clinica.md). Fonte: `contexto/slack/arquitetura.md:95` ("no schema da clínica. o app manda o slug da clínica no login e no header X-Clinica, e o middleware ajusta o search_path antes do sanctum"): a tabela de tokens fica no schema da clínica.
   - Amended by: [ADR-013: Schema único com `tenant_id` e escopo global, no lugar de um schema por clínica](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md). A parte dos tokens no schema da clínica com o header `X-Clinica` deixou de valer. Fontes: `contexto/atas/2022-05-20-reuniao-tenancy.md:81` e o commit `9356b12`.
 
 ## Contexto
@@ -24,7 +25,7 @@ Implementação nos commits:
 - `4381c6b` (2021-03-02, "feat(api): instala sanctum"): laravel/sanctum, `config/sanctum.php`, a migration da tabela de tokens em `database/migrations/tenant/2019_12_14_000001_create_personal_access_tokens_table.php`, e a rota passa de `auth:api` para `auth:sanctum`.
 - `e75f608` (2021-03-04, "feat(api): login do paciente por token"): cria `app/Http/Controllers/Api/V1/AuthController.php` e altera `app/Http/Middleware/DefinirSchemaTenant.php`, que passa a achar a clínica pelo header `X-Clinica` quando não há usuário autenticado.
 
-No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `routes/api.php` (`POST /api/v1/auth/token`).
+No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `routes/api.php` (`POST /api/v1/auth/token`). O app identifica o dispositivo pelo campo `dispositivo` do login: `app/Http/Controllers/Api/V1/AuthController.php:21` aceita o campo (opcional, texto de até 100 caracteres) e a linha 36 cria o token com `createToken($dados['dispositivo'] ?? 'app')`, ou seja, o nome do token é o do dispositivo e, sem o campo, vale `app`.
 
 ## Consequências
 
@@ -50,5 +51,5 @@ No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `ro
 
 ## Needs Input
 
-- Não há registro de como o app identifica o dispositivo ("um token por dispositivo") nem da política de expiração dos tokens antes de 2023.
+- Não há registro do porquê de os tokens não terem expiração antes de 2023 nem da política de expiração desse período.
 - O motivo de a expiração (`expires_at`) ter entrado em 2023 não consta de nenhuma fonte.

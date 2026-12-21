@@ -2,7 +2,8 @@
 
 - **Status:** Accepted
 - **Data:** 2021-02-17
-- **Relações:** nenhuma
+- **Relações:**
+  - Depends on: [ADR-001: Monólito Laravel com telas em Blade, sem front-end separado](ADR-001-monolito-laravel-com-blade-sem-front-separado.md). Fonte: `contexto/slack/arquitetura.md:82` ("a api mora no mesmo monolito, em routes/api.php").
 
 ## Contexto
 
@@ -52,7 +53,7 @@ Em 2021-03-24 Beatriz anunciou: "/api/v1 em produção. app enviado pras lojas, 
 
 ## Divergências entre fontes
 
-- **GraphQL × REST.** `docs/ARQUITETURA.md` (2019) previa a API do app em GraphQL. A conversa de 2021 decide REST, e o código é REST (`routes/api.php`). Uma busca por "graphql" na história (`git log --all -i -G graphql`) só encontra o commit do documento, `fd9a487` (2019-06-14), além do commit de inventário desta própria reconstrução. Adotados o Slack e o código: o plano de 2019 não foi executado.
+- **GraphQL × REST.** `docs/ARQUITETURA.md` (2019) previa a API do app em GraphQL. A conversa de 2021 decide REST, e o código é REST (`routes/api.php`). Uma busca por "graphql" na história (`git log --all -i -G graphql`) só encontra o commit do documento, `fd9a487` (2019-06-14), além dos commits desta própria reconstrução. Adotados o Slack e o código: o plano de 2019 não foi executado.
 - **Data de produção.** Os commits da v1 são de 2021-03-02 a 2021-03-23 e o anúncio de produção é de 2021-03-24; adotada a data da conversa (2021-02-17), que registra a decisão.
 
 ## Needs Input

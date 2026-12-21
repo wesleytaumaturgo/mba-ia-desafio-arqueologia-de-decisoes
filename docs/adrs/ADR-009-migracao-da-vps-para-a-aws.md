@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Data:** 2021-06-07
-- **Relações:** nenhuma
+- **Relações:** nenhuma. A [ADR-010](ADR-010-anexos-no-s3-com-url-pre-assinada.md) e a [ADR-011](ADR-011-sessoes-no-redis.md) declaram que dependem desta.
 
 > A data é a do único registro da decisão: o aviso de conclusão da migração, em 2021-06-07. Nenhuma fonte diz quando a decisão foi tomada. Ver Needs Input.
 
@@ -24,10 +24,10 @@ O desenho que as fontes descrevem para essa infraestrutura (postmortem de 2022, 
 
 Evidências no código, da época da migração:
 
-- `69b2887` (2021-05-11, "chore: configuração para rodar atrás do load balancer"): `TrustProxies` passa a confiar nos proxies (`app/Http/Middleware/TrustProxies.php`) e `LOG_CHANNEL` passa de `daily` para `stderr` no `.env.example`.
+- `69b2887` (2021-05-11, "chore: configuração para rodar atrás do load balancer"): `TrustProxies` passa a confiar nos proxies (`app/Http/Middleware/TrustProxies.php`, `$proxies = '*'`) e `LOG_CHANNEL` passa de `daily` para `stderr` no `.env.example`. Essa confiança não vale mais no HEAD: o commit `40d1dc9` (2023-07-11, "chore: upgrade para laravel 10 e php 8.2") voltou a propriedade para `protected $proxies;`, sem valor. As fontes não registram o motivo da reversão.
 - `cad4e26` (2021-06-08, "chore: remove script de deploy da vps"): remove `scripts/deploy.sh`, `scripts/crontab` e `scripts/supervisor/horalis-worker.conf`.
-- `d93c79b` (2021-06-15, "feat(infra): scheduler em contêiner próprio"): o `schedule:work` ganha um serviço próprio no `docker-compose.yml`.
-- `3f8c39d` (2021-06-22, "feat: rota de health check"): cria a rota de health check em `routes/web.php` e `tests/Feature/HealthTest.php`.
+- `d93c79b` (2021-06-15, "feat(infra): scheduler em contêiner próprio"): o `schedule:work` ganha um serviço próprio no `docker-compose.yml`. **Ligação com a migração: inferência.** O commit não tem corpo e nenhuma fonte o liga à AWS; só a data, posterior à migração, sugere a relação.
+- `3f8c39d` (2021-06-22, "feat: rota de health check"): cria a rota de health check em `routes/web.php` e `tests/Feature/HealthTest.php`. **Ligação com a migração: inferência.** O commit não tem corpo e nenhuma fonte o liga à AWS; só a data, posterior à migração, sugere a relação.
 
 ## Consequências
 
@@ -45,7 +45,7 @@ Evidências no código, da época da migração:
 ## Evidências
 
 - Commits: `69b2887`, `cad4e26`, `d93c79b`, `3f8c39d`.
-- Arquivos no HEAD: `app/Http/Middleware/TrustProxies.php`, `routes/web.php`, `tests/Feature/HealthTest.php`, `docker-compose.yml`, `docs/ARQUITETURA.md`. Removido na história da main: `scripts/deploy.sh`.
+- Arquivos no HEAD: `app/Http/Middleware/TrustProxies.php` (existe, mas sem o `$proxies = '*'` de `69b2887`: revertido em `40d1dc9`), `routes/web.php`, `tests/Feature/HealthTest.php`, `docker-compose.yml`, `docs/ARQUITETURA.md`. Removido na história da main: `scripts/deploy.sh`.
 - Rastros: `contexto/slack/arquitetura.md` (2020-02-12, 2021-06-07, 2021-08-10 e 2024-02-07), `docs/postmortems/2022-04-12-deploy-travado.md`.
 
 ## Divergências entre fontes

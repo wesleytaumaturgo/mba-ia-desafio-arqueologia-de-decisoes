@@ -63,5 +63,5 @@ No HEAD, `config/lembretes.php` tem `'canais' => ['whatsapp', 'sms']`, e `Fabric
 
 - Como o piloto de julho e agosto rodou: quais clínicas, com que código, e quando foi decidido fazê-lo. A decisão de pilotar é anterior ao anúncio, e nenhuma fonte a registra.
 - Quais BSPs foram comparados e quais preços. Juliana diz só "olhamos dois BSPs".
-- Por que o canal de e-mail foi removido. É um commit posterior à decisão, sem rastro do porquê: `5b4aca3` (2023-12-05, "chore: remove canal de e-mail dos lembretes") remove `app/Lembretes/Canais/EmailCanal.php` (existe só na história da main). O anúncio de 2023-09-12 não menciona o e-mail e nenhuma fonte dá o motivo; ligar a remoção a esta decisão é inferência.
+- Por que o canal de e-mail foi removido. É um commit posterior à decisão, sem rastro do porquê: `5b4aca3` (2023-12-05, "chore: remove canal de e-mail dos lembretes") remove `app/Lembretes/Canais/EmailCanal.php` (existe só na história da main). O anúncio de 2023-09-12 não menciona o e-mail e nenhuma fonte dá o motivo; ligar a remoção a esta decisão é inferência. A remoção tem ADR própria: [ADR-015](ADR-015-remocao-do-canal-de-email-dos-lembretes.md).
 - Se o aceite do WhatsApp entrou no app do paciente na "próxima versão". O app não está no repositório.

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Data:** 2019-04-02
-- **Relações:** nenhuma
+- **Relações:** nenhuma. A [ADR-007](ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md) declara que depende desta.
 
 ## Contexto
 

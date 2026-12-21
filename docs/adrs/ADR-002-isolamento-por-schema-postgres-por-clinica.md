@@ -5,6 +5,8 @@
 - **Relações:**
   - Superseded by: [ADR-013: Schema único com `tenant_id` e escopo global, no lugar de um schema por clínica](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md)
 
+A [ADR-008](ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md) declara que depende desta.
+
 O modelo foi encerrado em 2022 (`827b1b7`, "refactor: remove schema por clínica"), pela decisão registrada na ADR-013.
 
 ## Contexto

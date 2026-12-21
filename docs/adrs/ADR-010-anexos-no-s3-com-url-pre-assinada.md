@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2021-08-10
 - **Relações:**
+  - Depends on: [ADR-009: Migração da VPS para a AWS](ADR-009-migracao-da-vps-para-a-aws.md). Fonte: `contexto/slack/arquitetura.md:123` ("eu crio o bucket com bloqueio de acesso público e criptografia, e uma role pra aplicação só com put/get nele"): o bucket e a role da aplicação são criados na AWS, a infraestrutura da migração.
   - Relates to: [ADR-011: Sessões no Redis](ADR-011-sessoes-no-redis.md)
 
 ## Contexto

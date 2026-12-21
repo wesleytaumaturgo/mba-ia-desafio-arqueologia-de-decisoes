@@ -26,8 +26,8 @@ A ata de 2022-05-20 fixa os termos técnicos: `cpf` e `notas_clinicas` com o cas
 
 Implementação nos commits:
 
-- `1be1d22` (2022-05-10, "feat: criptografia de cpf e notas clínicas"): cast `encrypted` em `cpf` (`app/Models/Paciente.php`) e em `notas_clinicas` (`app/Models/Agendamento.php`), e a migration `database/migrations/2022_05_10_142000_altera_cpf_para_text_em_pacientes.php`.
-- `98ff77d` (2022-05-12, "feat: busca de paciente por cpf com hash"): cria `app/Criptografia/HashCpf.php`, a migration `database/migrations/2022_05_12_110000_add_cpf_hash_to_pacientes_table.php` e a busca por CPF em `app/Http/Controllers/PacienteController.php`; a chave entra em `config/app.php` e no `.env.example`.
+- `1be1d22` (2022-05-10, "feat: criptografia de cpf e notas clínicas"): cast `encrypted` em `cpf` (`app/Models/Paciente.php`) e em `notas_clinicas` (`app/Models/Agendamento.php`), e a migration, criada em `database/migrations/tenant/2022_05_10_142000_altera_cpf_para_text_em_pacientes.php` (a pasta `tenant/` era a das migrations por schema de clínica). Ela só foi para `database/migrations/` em `08fab1a` (2022-06-09, "feat: tabelas da clínica no schema public com tenant_id"); o caminho no HEAD é `database/migrations/2022_05_10_142000_altera_cpf_para_text_em_pacientes.php`.
+- `98ff77d` (2022-05-12, "feat: busca de paciente por cpf com hash"): cria `app/Criptografia/HashCpf.php`, a migration, criada em `database/migrations/tenant/2022_05_12_110000_add_cpf_hash_to_pacientes_table.php` (movida para `database/migrations/` em `08fab1a`; o caminho no HEAD é `database/migrations/2022_05_12_110000_add_cpf_hash_to_pacientes_table.php`), e a busca por CPF em `app/Http/Controllers/PacienteController.php`; a chave entra em `config/app.php` e no `.env.example`.
 - `1896d92` (2022-05-17, "chore: comando para criptografar dados existentes"): cria `app/Console/Commands/CriptografarDadosPacientes.php`.
 - `0b019de` (2022-05-24, "test: criptografia de campos e busca por cpf"): `tests/Feature/CriptografiaTest.php` e `tests/Unit/HashCpfTest.php`.
 
