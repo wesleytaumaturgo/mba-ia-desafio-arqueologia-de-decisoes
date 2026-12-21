@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Data:** 2020-03-10
 - **Relações:**
+  - Depends on: [ADR-006: Interface `CanalLembrete`: o job não chama o provedor direto](ADR-006-interface-canal-lembrete-para-os-provedores.md). Fontes: `contexto/slack/arquitetura.md:56` ("o job não chama o Twilio direto. cria uma interface `CanalLembrete`") e `:60` ("Marcos, você pluga o Twilio em cima?"); commit `8aad430` (`SmsTwilio` implementa `CanalLembrete`).
   - Amended by: [ADR-014: WhatsApp (Cloud API direta) como canal principal dos lembretes, com SMS de fallback e opt-in](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md)
 
 Em 2023 este canal passou a fallback do WhatsApp (`16d93d2`), pela decisão da ADR-014; o SMS continua em uso, por isso esta ADR segue Accepted.

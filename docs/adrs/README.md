@@ -25,16 +25,20 @@ A ordem é a da data da decisão. Quando duas ADRs têm a mesma data, vale a ord
 
 ## Relações entre as ADRs
 
-O grafo traz exatamente as relações declaradas nos metadados das ADRs, uma aresta por par. A seta de `supersedes`, `amends` e `depends on` sai da ADR que declara a relação e chega à ADR citada. A relação `relates to` é simétrica e aparece uma vez, sem ponta de seta. As ADRs 001 e 009 não têm relação com nenhuma outra e por isso não aparecem no grafo. As ADRs 006, 007 e 012 só aparecem como destino de outras.
+O grafo traz exatamente as relações declaradas nos metadados das ADRs, uma aresta por par. A seta de `supersedes`, `amends` e `depends on` sai da ADR que declara a relação e chega à ADR citada. A relação `relates to` é simétrica e aparece uma vez, sem ponta de seta. A ADR-001 não tem relação com nenhuma outra e por isso não aparece no grafo. As ADRs 006, 007, 009 e 012 só aparecem como destino de outras. A ADR-010 não depende da ADR-009: a fonte (`contexto/slack/arquitetura.md:113` a `:116`) liga o anexo que sumiu às duas instâncias atrás do balanceador, mas nenhuma linha diz que o balanceador veio da migração para a AWS (ver Needs Input da [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md)), e por isso a relação não foi registrada.
 
 ```mermaid
 flowchart LR
     ADR013 -->|supersedes| ADR002
     ADR004 -->|supersedes| ADR003
     ADR014 -->|amends| ADR005
+    ADR013 -->|amends| ADR008
     ADR008 -->|depends on| ADR007
     ADR013 -->|depends on| ADR012
     ADR014 -->|depends on| ADR006
+    ADR005 -->|depends on| ADR006
+    ADR011 -->|depends on| ADR004
+    ADR011 -->|depends on| ADR009
     ADR010 <-->|relates to| ADR011
 ```
 
@@ -45,9 +49,13 @@ Pares de metadados que sustentam o grafo (a ADR substituída ou emendada traz o 
 | supersedes | [ADR-013](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md) | [ADR-002](ADR-002-isolamento-por-schema-postgres-por-clinica.md) | superseded by, na ADR-002 |
 | supersedes | [ADR-004](ADR-004-fila-redis-e-worker-dedicado-para-lembretes.md) | [ADR-003](ADR-003-envio-sincrono-dos-lembretes-no-comando-agendado.md) | superseded by, na ADR-003 |
 | amends | [ADR-014](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md) | [ADR-005](ADR-005-sms-via-twilio-como-canal-dos-lembretes.md) | amended by, na ADR-005 |
+| amends | [ADR-013](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md) | [ADR-008](ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md) | amended by, na ADR-008 |
 | depends on | [ADR-008](ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md) | [ADR-007](ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md) | sem par de volta |
 | depends on | [ADR-013](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md) | [ADR-012](ADR-012-criptografia-de-cpf-e-notas-clinicas-por-campo-com-hash-para-busca.md) | sem par de volta |
 | depends on | [ADR-014](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md) | [ADR-006](ADR-006-interface-canal-lembrete-para-os-provedores.md) | sem par de volta |
+| depends on | [ADR-005](ADR-005-sms-via-twilio-como-canal-dos-lembretes.md) | [ADR-006](ADR-006-interface-canal-lembrete-para-os-provedores.md) | sem par de volta |
+| depends on | [ADR-011](ADR-011-sessoes-no-redis.md) | [ADR-004](ADR-004-fila-redis-e-worker-dedicado-para-lembretes.md) | sem par de volta |
+| depends on | [ADR-011](ADR-011-sessoes-no-redis.md) | [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md) | sem par de volta |
 | relates to | [ADR-010](ADR-010-anexos-no-s3-com-url-pre-assinada.md) | [ADR-011](ADR-011-sessoes-no-redis.md) | relates to, na ADR-011 |
 
 ## Candidatos descartados

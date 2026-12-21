@@ -4,6 +4,7 @@
 - **Data:** 2022-05-20
 - **Relações:**
   - Supersedes: [ADR-002: Isolamento dos dados por schema Postgres por clínica](ADR-002-isolamento-por-schema-postgres-por-clinica.md)
+  - Amends: [ADR-008: Autenticação da API com Laravel Sanctum, um token opaco por dispositivo](ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md). Só a parte dos tokens no schema da clínica com o header `X-Clinica` deixou de valer; o Sanctum e o token por dispositivo seguem. Fontes: `contexto/atas/2022-05-20-reuniao-tenancy.md:81` ("Ajustar API `/api/v1` e jobs para carregar o tenant (token e payload)") e o commit `9356b12`.
   - Depends on: [ADR-012: Criptografia de CPF e notas clínicas por campo, com hash do CPF para a busca](ADR-012-criptografia-de-cpf-e-notas-clinicas-por-campo-com-hash-para-busca.md)
 
 ## Contexto

@@ -3,6 +3,8 @@
 - **Status:** Accepted
 - **Data:** 2021-08-10
 - **Relações:**
+  - Depends on: [ADR-004: Fila Redis e worker dedicado para os lembretes](ADR-004-fila-redis-e-worker-dedicado-para-lembretes.md). Fonte: `contexto/slack/arquitetura.md:126` ("usa a conexão que já existe"), a conexão Redis da fila.
+  - Depends on: [ADR-009: Migração da VPS para a AWS](ADR-009-migracao-da-vps-para-a-aws.md). Fonte: `contexto/slack/arquitetura.md:122` ("a sessão vai pro Redis, que a gente já tem no ElastiCache"); o ElastiCache vem da migração (`contexto/slack/arquitetura.md:105`).
   - Relates to: [ADR-010: Anexos no S3 com download por URL pré-assinada](ADR-010-anexos-no-s3-com-url-pre-assinada.md)
 
 ## Contexto

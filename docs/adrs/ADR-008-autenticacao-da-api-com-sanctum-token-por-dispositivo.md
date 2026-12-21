@@ -4,6 +4,7 @@
 - **Data:** 2021-02-17
 - **Relações:**
   - Depends on: [ADR-007: API REST versionada na URL (`/api/v1`) dentro do mesmo monólito](ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md)
+  - Amended by: [ADR-013: Schema único com `tenant_id` e escopo global, no lugar de um schema por clínica](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md). A parte dos tokens no schema da clínica com o header `X-Clinica` deixou de valer. Fontes: `contexto/atas/2022-05-20-reuniao-tenancy.md:81` e o commit `9356b12`.
 
 ## Contexto
 
