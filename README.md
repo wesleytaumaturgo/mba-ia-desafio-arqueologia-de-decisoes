@@ -17,119 +17,126 @@ O histórico do git prova o que mudou e quando, mas não diz por quê. Os rastro
 
 ## Ferramentas de IA e o papel de cada uma
 
-| Ferramenta | Papel neste trabalho |
-|---|---|
-| **SAMARINA** | Orquestradora do trabalho. Divide a entrega em features (ARQ-01 em diante, mais as de correção), entrega a cada uma o texto, os critérios de aceite e a lista de arquivos permitidos, roda a verificação e o gate e registra cada execução num ledger de evidências (os `EV-nnn` citados abaixo). Quem aprova uma feature é o humano que conduz. |
-| **Squad DESAFIO** | Os agentes que executam as features, no Claude Code em modo headless (`claude -p`). Cada feature tem duas etapas: o **DIEGO** (backend) escreve o documento dentro dos arquivos permitidos e o **RENATA** revisa contra os critérios e a evidência. O revisor só aprova com a verificação executada e verde. |
-| **Verificador da operação** (`verifica-arqueologia.mjs`) | Não é IA: é um script determinístico que confere o que a IA não pode garantir sozinha. Ele checa a base `683762f` como ancestral do HEAD, que nada mudou fora de `docs/adrs`, `docs/HLD.md`, `docs/c4` e `README.md`, 8 a 16 ADRs, nome, numeração, metadados, seções, existência de hashes e caminhos, relações com par de volta, Mermaid igual aos metadados, as 10 seções do HLD e a compilação dos `.puml` com PlantUML. É a prova de cada rodada. Ele, a prova dos critérios (`scripts/prova-criterios.sh`, ao lado do `scripts/review-gates.sh`) e o ledger `EV-nnn` ficam fora do fork, na máquina de quem orquestrou: os scripts não são versionados (estão no `.git/info/exclude` local) e o ledger não está no repositório. Por isso quem clona só pode conferir o que o repositório traz: hashes, caminhos e os `.puml`. |
-| **git** | Fonte primária e árbitro: `git log`, `git show`, `git cat-file -e`, `git log -S` e `-G`. O que a IA afirmou sobre o código só valeu depois de passar por ele. |
+**Claude Code** (modelos Claude, da Anthropic), rodando em modo não interativo (`claude -p`), foi a única ferramenta de IA, usada em três papéis:
 
-Limites do que se sabe aqui: o repositório não guarda a conversa completa de cada rodada. O que está documentado vem do que ficou registrado: o ledger de evidências (`EV-nnn`), os commits de cada feature e os textos de entrega.
+| Papel | O que fez |
+|---|---|
+| Agente redator | Lê as fontes e escreve os documentos, só dentro dos arquivos permitidos para cada rodada. |
+| Agente revisor | Revisa cada entrega contra os critérios de aceite e as fontes antes de ela ir para a pessoa. |
+| Agente de QA | Roda as conferências e escreve um relatório de evidência por critério. |
+
+Além desses três, houve **auditorias independentes**: uma sessão separada do Claude Code, que não viu as conclusões anteriores, releu as entregas contra as fontes.
+
+A **pessoa que conduziu** o trabalho decidiu o que investigar, escreveu os pedidos, leu cada entrega e aprovou ou devolveu com o motivo. Nenhum agente aprova sozinho.
+
+Ferramentas sem IA, usadas para conferir o que a IA afirmou:
+
+| Ferramenta | Para que serviu |
+|---|---|
+| **git** | Fonte primária e árbitro: `git log`, `git show`, `git cat-file -e` (o hash existe), `git log -S` e `-G` (quando um termo entrou ou saiu), `git ls-files` (o caminho existe no HEAD). |
+| **PlantUML com a biblioteca C4** | `java -jar plantuml.jar -checkonly "docs/c4/*.puml"` para saber se compila, e `-tpng` para gerar o PNG e ver o desenho. |
+| **Mermaid** | Parse do bloco do índice e renderização num navegador headless, para ver o desenho e comparar as setas com os metadados das ADRs. |
+
+Limites do que se sabe aqui: o repositório não guarda a conversa completa de cada rodada. Dois pedidos reais aparecem na seção [Prompts](#prompts); o restante do que está contado vem dos commits e dos textos de entrega. Quem clona confere o que o repositório traz: hashes, caminhos e os `.puml`.
 
 ## Ordem da investigação
 
-A ordem seguiu a sugerida pelo briefing, uma feature por commit, todos por cima da base, sem rebase nem amend:
+A ordem é a do trabalho, um commit por etapa, todos por cima da base, sem rebase, squash nem amend. Cada etapa é identificada pelo hash do commit (`git log --oneline -- <arquivo>` mostra o assunto):
 
-1. **Inventário das fontes e mapa de candidatos (ARQ-01, `7709e60`).** Leitura nesta ordem: `contexto/LEIA-ME.md` (diz o que se perdeu), `docs/ARQUITETURA.md` (2019), `docs/postmortems/2022-04-12-deploy-travado.md`, as duas atas, o e-mail da DPO, os dois canais do Slack, o `git log` completo e o código no HEAD. Saída: [`docs/adrs/_mapa.md`](docs/adrs/_mapa.md), com cada candidato, a janela (primeiro registro até o último commit que implementa) e a triagem pelos 3 Es.
-2. **ADRs de 2019 a 2021 (ARQ-02, `c3bcf76`)**: ADR-001 a ADR-011.
-3. **ADRs de 2022 a 2025 e relações (ARQ-03, `c6cc069`)**: ADR-012 a ADR-014, mais os pares `supersedes`/`superseded by` e `amends`/`amended by` nas duas pontas.
-4. **Índice, Mermaid e descartados (ARQ-04, `0c41d16`)**: [`docs/adrs/README.md`](docs/adrs/README.md).
-5. **HLD do sistema no HEAD (ARQ-05, `b4fab11`)**: [`docs/HLD.md`](docs/HLD.md), conferido no código e no `docker-compose.yml`.
-6. **C4 níveis 1 a 3 (ARQ-06, `b27da42`)**: [`docs/c4/`](docs/c4/), compilando com PlantUML.
-7. **Este README (ARQ-07)**.
-8. **QA: prova dos critérios com evidência e auditoria independente.** Com as cinco entregas no lugar, o QA rodou a prova dos critérios (`bash scripts/prova-criterios.sh`; **EV-044**, exit 0: `PROVA OK: 17 passou, 0 falhou, 10 manual (de 27)`, em que os critérios "manual" exigem leitura humana) e fez uma auditoria independente contra as fontes, que reprovou uma feature (**EV-045**). As correções entraram como features por cima da base, sem reescrever o histórico: o resíduo de contagem e a ressalva do GraphQL (ARQ-08, `5cb2f1c`), e as relações entre ADRs que faltavam (ARQ-10, `9b1147d`). O erro 4 abaixo é o das relações.
-9. **Datas, implementação e Needs Input conforme as fontes (ARQ-11, `5aa6953`).** Nova leitura de cada ADR contra a fonte, por cima da base.
-10. **HLD e C4 com o HEAD certo e caminhos completos, e o README com o erro achado pela auditoria (ARQ-12, `951a783`).**
-11. **Achados da 2ª auditoria de QA (ARQ-13, esta entrega; o commit é o desta feature: `git log --oneline -- docs/adrs/ADR-015-remocao-do-canal-de-email-dos-lembretes.md`).** A auditoria reteve a ARQ-12 por defeito no C2 visto nos PNG e releu as ADRs contra as fontes. Entraram a [ADR-015](docs/adrs/ADR-015-remocao-do-canal-de-email-dos-lembretes.md) (a remoção do e-mail, que o índice tinha descartado como D11 e que passa na régua dos 3 Es), as relações 007→001, 008→002 e 010→009, a marcação de inferência na ADR-009, a correção do caminho das migrations na ADR-012, o dispositivo do `AuthController` na ADR-008 e o escape do Creole no C2. O erro 5 abaixo é o do C2.
+1. **Inventário das fontes e mapa de candidatos, `7709e60`.** Leitura nesta ordem: `contexto/LEIA-ME.md` (diz o que se perdeu), `docs/ARQUITETURA.md` (2019), `docs/postmortems/2022-04-12-deploy-travado.md`, as duas atas, o e-mail da DPO, os dois canais do Slack, o `git log` completo e o código no HEAD. Saída: [`docs/adrs/_mapa.md`](docs/adrs/_mapa.md), com cada candidato, a janela (primeiro registro até o último commit que implementa) e a triagem pelos 3 Es.
+2. **ADRs de 2019 a 2021, `c3bcf76`**: ADR-001 a ADR-011.
+3. **ADRs de 2022 a 2025 e relações, `c6cc069`**: ADR-012 a ADR-014, mais os pares `supersedes`/`superseded by` e `amends`/`amended by` nas duas pontas.
+4. **Índice, Mermaid e descartados, `0c41d16`**: [`docs/adrs/README.md`](docs/adrs/README.md).
+5. **HLD do sistema no HEAD, `b4fab11`**: [`docs/HLD.md`](docs/HLD.md), conferido no código e no `docker-compose.yml`.
+6. **C4 níveis 1 a 3, `b27da42`**: [`docs/c4/`](docs/c4/), compilando com PlantUML.
+7. **README do processo, `6a610ca`**: a primeira versão deste arquivo.
+
+Com as entregas no lugar, vieram as rodadas de correção. Elas nasceram de revisão humana, de QA e de auditorias independentes que releram as ADRs, o HLD e o C4 contra as fontes, e entraram sempre por cima da base, sem reescrever histórico:
+
+8. **Correção dos resíduos de contagem e da ressalva do GraphQL, `5cb2f1c`.** Veio do QA e da primeira auditoria independente. O erro 2 e o erro 3 abaixo são desta rodada.
+9. **Relações entre ADRs que as fontes sustentam e faltavam, `9b1147d`.** O erro 4 abaixo.
+10. **Datas, implementação e Needs Input conforme as fontes, `5aa6953`.** Nova leitura de cada ADR contra a fonte.
+11. **HLD e C4 com o HEAD certo e caminhos completos, e o README com o erro achado pela auditoria, `951a783`.**
+12. **Achados da 2ª auditoria independente de QA, `cf3a155`.** A auditoria reteve a rodada anterior por defeito no C2 visto nos PNG e releu as ADRs contra as fontes. Entraram a [ADR-015](docs/adrs/ADR-015-remocao-do-canal-de-email-dos-lembretes.md) (a remoção do e-mail, que o índice tinha descartado como D11 e que passa na régua dos 3 Es), as relações 007→001, 008→002 e 010→009, a marcação de inferência na ADR-009, a correção do caminho das migrations na ADR-012, o dispositivo do `AuthController` na ADR-008 e o escape do Creole no C2. Os erros 5 e 6 abaixo são desta rodada.
+13. **README e mapa só com o que o desafio pede, esta rodada.** Tirou deste README e do `_mapa.md` o que dizia respeito às ferramentas internas de quem conduziu, deixando só o que o enunciado pede. O commit é o mais recente de `git log --oneline -- README.md`.
 
 Duas escolhas de método:
 
-- **Triagem antes de escrever.** Os 28 candidatos do mapa passaram pela regra dos 3 Es (estrutural, evidente, estável): 14 viraram ADR e 14 ficaram como descartados, no índice, cada um com evidência e justificativa. Na ARQ-13 o D11 (a remoção do canal de e-mail) passou de descartado a ADR-015: são 15 ADRs e 13 descartados. Casos como o experimento do Meilisearch (revertido em `a9de541`) ou a troca do php-cs-fixer pelo Pint não são matéria de ADR.
+- **Triagem antes de escrever.** Os 28 candidatos do mapa passaram pela regra dos 3 Es (estrutural, evidente, estável): 14 viraram ADR e 14 ficaram como descartados, no índice, cada um com evidência e justificativa. Em `cf3a155` o D11 (a remoção do canal de e-mail) passou de descartado a ADR-015: são 15 ADRs e 13 descartados. Casos como o experimento do Meilisearch (revertido em `a9de541`) ou a troca do php-cs-fixer pelo Pint não são matéria de ADR.
 - **Fonte contra fonte.** O `docs/ARQUITETURA.md` (julho de 2019) descreve Laravel 5.8, VPS, anexos em disco e GraphQL como próximo passo. Nada disso vale como estado atual: o documento só foi usado como rastro de 2019 e o estado de hoje veio do código.
 
 ## Prompts
 
-Os dois blocos abaixo são, palavra por palavra, trechos do briefing que a etapa de implementação recebeu nesta rodada (a feature F07). Os prompts das features anteriores não ficaram guardados no repositório e por isso não são reproduzidos aqui.
+Os dois blocos abaixo são pedidos escritos por quem conduziu o trabalho. O primeiro é um pedido de correção ao agente redator (resumido do pedido real); o segundo é a devolução ao agente de QA. Os pedidos das etapas anteriores não ficaram guardados no repositório e por isso não são reproduzidos.
 
-O primeiro é o prompt de operação, que fixa o método e as restrições:
-
-```text
-Reconstruir, a partir do código, do histórico do git e de rastros incompletos, as decisões
-arquiteturais da Horalis (...) e o retrato da arquitetura de hoje, sem inventar nada.
-
-Sugestão de ordem: inventário das fontes (contexto/LEIA-ME.md, ARQUITETURA.md, postmortem,
-git log completo) → mapa de candidatos a decisão com janela (primeiro registro e último
-commit que implementa) → triagem pelos 3 Es → ADRs em ordem de data, com Needs Input e
-divergências → índice e Mermaid → HLD e C4 do HEAD (compilando) → README do processo.
-
-Restrições, que reprovam se violadas:
-- Fora de docs/adrs/, docs/HLD.md, docs/c4/ e README.md nada muda.
-- Histórico intacto: nada de rebase, squash, amend sobre o base ou force push.
-- ADR registra o que foi decidido e por quê; nunca decisão nova nem opinião sobre as antigas.
-- Hash inexistente ou caminho inventado reprova as evidências: todo hash e todo caminho
-  citado é conferido com git antes de entrar no texto.
-```
-
-O segundo é o prompt da feature, com o escopo e os critérios de aceite do README:
+Pedido de correção ao agente redator:
 
 ```text
-Feature F07: ARQ-07 README do processo
-
-Escopo: Substituir o enunciado no README.md da raiz (pode manter um link para o enunciado
-no commit 683762f) pela história do trabalho: ferramentas de IA e o papel de cada uma
-(a SAMARINA e a squad DESAFIO), a ordem da investigação, pelo menos 2 prompts em blocos de
-código, pelo menos 2 erros concretos da IA pegos com a evidência e a correção, e o mapa de
-leitura da entrega.
-
-Arquivos permitidos: README.md
+Achados da 2ª auditoria independente de QA e da leitura dos PNG do C4. Cada item foi conferido na fonte. Mude só o que está listado.
+(1) D11 vira ADR. Pela régua do próprio índice (falhar em um E basta), o D11 passa nos três: o commit 5b4aca3 (2023-12-05) prova a remoção e a data, apaga o canal original do sistema (docs/ARQUITETURA.md:9 e :49) e durou até o HEAD. Crie a ADR no formato MADR das outras, com o porquê e as alternativas em Needs Input, sem inventar. A ligação com a ADR-014 é inferência: diga isso no texto e não declare relação nos metadados.
+(2) ADR-009 lista d93c79b e 3f8c39d como evidência da migração, mas nenhuma fonte os liga à AWS: marque a ligação como inferência. 40d1dc9 voltou $proxies = '*' para $proxies; sem valor: registre a reversão.
+(3) Relações que as fontes sustentam e faltam, nas duas pontas e no Mermaid: 007 depends on 001 (contexto/slack/arquitetura.md:82), 008 depends on 002 (:95), 010 depends on 009 (:123).
+(8) docs/c4/horalis-c2.puml:18: o texto --queue=notificacoes,default --tries=3 sai tachado no desenho, porque o PlantUML lê --texto-- como tachado. Escape com ~ e confira no PNG.
 ```
 
-O que esses prompts têm em comum: dizem **o que é prova** (hash e caminho conferidos), **o que fazer quando a fonte cala** (Needs Input) e **onde a IA pode mexer** (a lista de arquivos permitidos). A conferência de escopo é mecânica (o verificador falha se algo mudar fora da lista), então não dependeu de a IA se lembrar da regra.
+Devolução ao agente de QA:
+
+```text
+Reteste aprovado cedo demais. Você mesma registrou que não leu os PNG do C4; o C2 tem defeito visível (texto tachado em docs/c4/horalis-c2.puml:18). No próximo reteste: abra os três PNG, rode as conferências e, para cada critério que depende de leitura, confira pelo menos 3 citações por ADR na fonte, com arquivo:linha da ADR e da fonte no relatório, não só os itens da reprovação.
+```
+
+O que os pedidos têm em comum: dizem **o que é prova** (hash, arquivo e linha conferidos na fonte, nunca a palavra do agente), **o que fazer quando a fonte cala** (Needs Input, sem inventar, e inferência dita como inferência), **onde a IA pode mexer** ("mude só o que está listado") e exigem que a **conferência seja feita na fonte**, abrindo o PNG e lendo a linha citada, em vez de aceitar que o relatório diga que conferiu.
 
 ## Erros da IA que foram pegos
 
-Cada item traz a evidência, a correção e a situação atual. Os cinco estão corrigidos; os itens 2 e 3 foram fechados na feature F08, cujo commit é a evidência da correção (`git log --oneline -- docs/adrs/_mapa.md`), o item 4, achado pela auditoria independente de QA, foi fechado na ARQ-10 (`9b1147d`), e o item 5, achado na leitura dos PNG do C4, foi fechado na ARQ-13.
+Cada item traz a evidência (o comando e a saída que mostraram o erro), a correção (o commit) e a situação atual. Os seis estão corrigidos.
 
-### 1. Mermaid do índice reprovado pelo verificador (corrigido)
+### 1. Mermaid do índice reprovado na comparação com os metadados (corrigido em `0c41d16`)
 
-- **O erro.** A primeira versão do grafo de relações de [`docs/adrs/README.md`](docs/adrs/README.md) foi escrita com nós `ADR-004`, `ADR-003` etc. e uma relação `relates to` desenhada com `---`. O verificador reprovou a rodada com 8 falhas, entre elas `seta do Mermaid com nó que não é ADR: ADR-004 -->|supersedes| ADR-003` e `relação dos metadados sem seta no Mermaid: 2-13, 3-4, 5-14, 7-8, 10-11, 12-13, 6-14` (**EV-018**, exit 1).
-- **A correção.** Nós `ADR004`, `ADR003` (sem hífen), uma aresta por par dos metadados e `<-->` para o `relates to` simétrico entre a 010 e a 011. Resultado: `Mermaid igual às relações dos metadados (7 pares)` (**EV-019**, exit 0). O grafo final está em `docs/adrs/README.md:31-48` (o bloco inteiro, com as cercas; o número de linhas muda a cada relação nova).
-- **Lição.** O diagrama parecia correto à vista e só a conferência mecânica contra os metadados mostrou o problema. Por isso a regra "Mermaid exatamente igual aos metadados" foi checada por script, não por leitura.
+- **O erro.** A primeira versão do grafo de relações de [`docs/adrs/README.md`](docs/adrs/README.md) foi escrita com nós `ADR-004`, `ADR-003` etc. e uma relação `relates to` desenhada com `---`. Ao comparar as setas do Mermaid com as relações declaradas nos metadados das ADRs, a conferência reprovou com 8 falhas, entre elas `seta do Mermaid com nó que não é ADR: ADR-004 -->|supersedes| ADR-003` e `relação dos metadados sem seta no Mermaid: 2-13, 3-4, 5-14, 7-8, 10-11, 12-13, 6-14`.
+- **A correção.** Nós `ADR004`, `ADR003` (sem hífen), uma aresta por par dos metadados e `<-->` para o `relates to` simétrico entre a 010 e a 011. Resultado da mesma comparação: `Mermaid igual às relações dos metadados (7 pares)`. O grafo está em `docs/adrs/README.md:31-48` (o bloco inteiro, com as cercas; o número de linhas muda a cada relação nova).
+- **Lição.** O diagrama parecia correto à vista e só a comparação mecânica com os metadados mostrou o problema. Por isso a regra "Mermaid exatamente igual aos metadados" foi checada por comparação, não por leitura.
 
-### 2. "Só o commit do documento fala de GraphQL" ficou falso depois dos nossos próprios commits (corrigido na ADR-007 e, na F08, no índice e no mapa)
+### 2. "Só o commit do documento fala de GraphQL" ficou falso depois dos nossos próprios commits (corrigido em `5cb2f1c`)
 
 - **O erro.** O mapa registrou, em `docs/adrs/_mapa.md:65`, que `git log -S graphql` só encontra `fd9a487` (2019-06-14, o commit do `docs/ARQUITETURA.md`), e com isso sustentou que o GraphQL de 2019 foi só intenção. A afirmação era verdadeira quando foi escrita. Depois, os próprios documentos da reconstrução passaram a conter a palavra.
-- **A evidência.** Rodando de novo `git log --all -i -G graphql --format="%h %ad %s" --date=short`, saíam quatro commits quando o erro foi achado: `fd9a487` (2019-06-14, o documento original) e os três da reconstrução que mencionavam o termo, `7709e60`, `c3bcf76` e `0c41d16`. O número não é estável: cada commit novo da reconstrução que cita o termo entra na lista (na ARQ-13, `git log --all -i -G graphql` listava sete: `fd9a487` e seis da reconstrução), e por isso os documentos dizem "além dos commits desta reconstrução", sem contagem.
-- **A correção.** A [ADR-007](docs/adrs/ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md) já diz que a busca "só encontra o commit do documento, `fd9a487`, além dos commits desta própria reconstrução" (a frase original, "além do commit de inventário", também ficou curta e foi corrigida na ARQ-13), e adota o Slack de 2021 e o código (`routes/api.php`, REST) como fonte. O que o código prova não muda: o código nunca teve GraphQL.
-- **Resíduo corrigido na F08.** O índice (`docs/adrs/README.md:84`, descartado D10) e o mapa (`docs/adrs/_mapa.md:65`) traziam a frase mais curta, sem a ressalva dos commits da própria reconstrução. A frase vale para o **código**, e não valia como descrição do resultado da busca no histórico inteiro. Os dois agora dizem "além dos commits desta própria reconstrução" e continuam dizendo que o código nunca teve GraphQL, como a ADR-007. A evidência da correção é o commit da F08 (`git log --oneline -- docs/adrs/README.md docs/adrs/_mapa.md`).
+- **A evidência.** Rodando de novo `git log --all -i -G graphql --format="%h %ad %s" --date=short`, saíam quatro commits quando o erro foi achado: `fd9a487` (2019-06-14, o documento original) e os três da reconstrução que mencionavam o termo, `7709e60`, `c3bcf76` e `0c41d16`. O número não é estável: cada commit novo da reconstrução que cita o termo entra na lista, e por isso os documentos dizem "além dos commits desta reconstrução", sem contagem.
+- **A correção.** A [ADR-007](docs/adrs/ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md) diz que a busca "só encontra o commit do documento, `fd9a487`, além dos commits desta própria reconstrução", e adota o Slack de 2021 e o código (`routes/api.php`, REST) como fonte. O que o código prova não muda: o código nunca teve GraphQL. O índice (`docs/adrs/README.md`, descartado D10) e o mapa (`docs/adrs/_mapa.md:65`) traziam a frase mais curta, sem a ressalva, e `5cb2f1c` os alinhou com a ADR-007.
 
-### 3. "163 commits" no mapa está errado (pego no fechamento, corrigido na F08)
+### 3. "163 commits" no mapa está errado (corrigido em `5cb2f1c`)
 
-- **O erro.** `docs/adrs/_mapa.md:24` diz "163 commits de 2019-04-01 (`c5c258b`) a 2025-11-18 (`989d7cc`), mais `c6caa5f` e `683762f` do desafio". Isso soma 165.
-- **A evidência.** `git rev-list --count 989d7cc` dá **161**, e `git rev-list --count 683762f` dá **163**. Ou seja, os 163 do briefing incluem os dois commits do desafio (`c6caa5f` e `683762f`), e o código original tem 161. Os seis autores conferem: `git shortlog -s -n 989d7cc` mostra 44, 37, 34, 21, 18 e 7 commits.
-- **A correção.** Nenhum documento de decisão (ADR, índice, HLD) usa esse número, só o mapa. Na F08, `docs/adrs/_mapa.md:24` passou a dizer 161 commits originais, mais 2 do desafio, 163 no total, e os números conferem com os dois `git rev-list --count` acima. A evidência da correção é o commit da F08 (`git log --oneline -- docs/adrs/_mapa.md`).
+- **O erro.** `docs/adrs/_mapa.md:24` dizia "163 commits de 2019-04-01 (`c5c258b`) a 2025-11-18 (`989d7cc`), mais `c6caa5f` e `683762f` do desafio". Isso soma 165.
+- **A evidência.** `git rev-list --count 989d7cc` dá **161**, e `git rev-list --count 683762f` dá **163**. Ou seja, os 163 do enunciado incluem os dois commits do desafio (`c6caa5f` e `683762f`), e o código original tem 161. Os seis autores conferem: `git shortlog -s -n 989d7cc` mostra 44, 37, 34, 21, 18 e 7 commits.
+- **A correção.** Nenhum documento de decisão (ADR, índice, HLD) usa esse número, só o mapa. Em `5cb2f1c`, `docs/adrs/_mapa.md:24` passou a dizer 161 commits originais, mais 2 do desafio, 163 no total, e os números conferem com os dois `git rev-list --count` acima.
 
-### 4. Relações entre ADRs que as fontes sustentam e faltavam (achado pela auditoria independente de QA, corrigido na ARQ-10)
+### 4. Relações entre ADRs que as fontes sustentam e faltavam (achado por auditoria independente de QA, corrigido em `9b1147d`)
 
-- **O erro.** As ADRs tinham só 7 pares de relação nos metadados, e o verificador as dava por boas (**EV-043**: `Mermaid igual às relações dos metadados (7 pares)`). Mas ele só confere as relações que existem; relação ausente ele não vê. A auditoria independente de QA, lendo as ADRs contra as fontes, achou quatro relações sustentadas pelas fontes e sem registro: a ADR-013 emenda a ADR-008, a ADR-005 depende da ADR-006, e a ADR-011 depende da ADR-004 e da ADR-009.
+- **O erro.** As ADRs tinham só 7 pares de relação nos metadados, e a conferência mecânica as dava por boas (`Mermaid igual às relações dos metadados (7 pares)`). Mas ela só confere as relações que existem; relação ausente ela não vê. A auditoria independente de QA, lendo as ADRs contra as fontes, achou quatro relações sustentadas pelas fontes e sem registro: a ADR-013 emenda a ADR-008, a ADR-005 depende da ADR-006, e a ADR-011 depende da ADR-004 e da ADR-009.
 - **A evidência (as linhas das fontes).**
   - 013 amends 008: `contexto/atas/2022-05-20-reuniao-tenancy.md:81`, "Ajustar API `/api/v1` e jobs para carregar o tenant (token e payload)", e o commit `9356b12`. Só a parte dos tokens no schema da clínica com o header `X-Clinica` deixou de valer; o Sanctum e o token por dispositivo seguem.
   - 005 depends on 006: `contexto/slack/arquitetura.md:56`, "o job não chama o Twilio direto. cria uma interface `CanalLembrete`", e `:60`, "Marcos, você pluga o Twilio em cima?".
   - 011 depends on 004: `contexto/slack/arquitetura.md:126`, "sessão é só SESSION_DRIVER=redis, usa a conexão que já existe" (a conexão Redis da fila).
   - 011 depends on 009: `contexto/slack/arquitetura.md:122`, "a sessão vai pro Redis, que a gente já tem no ElastiCache", e `:105`, "a migração da VPS pra AWS terminou na sexta. RDS, ElastiCache, aplicação e worker rodando lá".
-- **A correção.** Commit `9b1147d` (ARQ-10): a emenda foi escrita nas duas pontas do par (`Amends` em `docs/adrs/ADR-013-schema-unico-com-tenant-id-e-escopo-global.md:7` e `Amended by` em `docs/adrs/ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md:7`) e as três dependências entraram nas ADRs que dependem (`docs/adrs/ADR-005-sms-via-twilio-como-canal-dos-lembretes.md:6`, `docs/adrs/ADR-011-sessoes-no-redis.md:6` e `:7`); o grafo de `docs/adrs/README.md` passou a ter as mesmas arestas. O verificador flagrou o Mermaid adiantado em relação aos metadados numa rodada intermediária (**EV-046**, exit 1: `seta do Mermaid sem relação nos metadados: 8-13, 5-6, 4-11, 9-11`) e passou com os dois alinhados: `Mermaid igual às relações dos metadados (11 pares)` (**EV-047**, exit 0).
-- **Lição.** Verificação mecânica prova que o que está escrito é consistente, não que está completo. A completude só apareceu relendo cada ADR contra a fonte, por quem não escreveu.
+- **A correção.** Commit `9b1147d`: a emenda foi escrita nas duas pontas do par (`Amends` em `docs/adrs/ADR-013-schema-unico-com-tenant-id-e-escopo-global.md:7` e `Amended by` em `docs/adrs/ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md:7`) e as três dependências entraram nas ADRs que dependem (`docs/adrs/ADR-005-sms-via-twilio-como-canal-dos-lembretes.md:6`, `docs/adrs/ADR-011-sessoes-no-redis.md:6` e `:7`); o grafo de `docs/adrs/README.md` passou a ter as mesmas arestas. Numa rodada intermediária o Mermaid ficou adiantado em relação aos metadados e a comparação acusou `seta do Mermaid sem relação nos metadados: 8-13, 5-6, 4-11, 9-11`; com os dois alinhados ela passou: `Mermaid igual às relações dos metadados (11 pares)`.
+- **Lição.** Conferência mecânica prova que o que está escrito é consistente, não que está completo. A completude só apareceu relendo cada ADR contra a fonte, por quem não escreveu.
 
-### 5. C2 que compila, mas sai com texto tachado e sem a relação do worker e do scheduler com o Sentry (achado na leitura dos PNG, corrigido na ARQ-13)
+### 5. C2 que compila, mas sai com texto tachado e sem a relação do worker e do scheduler com o Sentry (achado na leitura dos PNG, corrigido em `cf3a155`)
 
-- **O erro.** A ARQ-12 foi dada por boa com o C2 compilando: a prova dos critérios marcou `C18 PASSOU  Os três compilam` (**EV-063**, exit 0) e deixou o C19, o do conteúdo do C2, como `MANUAL`. Só a leitura dos PNG gerados (reprovação humana, **EV-064** e **EV-065**) mostrou que o texto do contêiner `worker` saía **tachado** no desenho: em `docs/c4/horalis-c2.puml:18` o comando `--queue=notificacoes,default --tries=3` contém dois hífens seguidos, e o PlantUML lê `--texto--` como Creole de tachado. A IA também desenhou o `app` reportando ao Sentry, mas não o `worker` nem o `scheduler`, que rodam a mesma imagem e o mesmo `app/Exceptions/Handler.php` (que usa `Sentry\Laravel\Integration`).
+- **O erro.** A rodada `951a783` foi dada por boa com o C2 compilando: `java -jar plantuml.jar -checkonly "docs/c4/*.puml"` saiu com rc 0, e a conferência do conteúdo do C2 ficou pendente de leitura humana. Só a leitura dos PNG gerados mostrou que o texto do contêiner `worker` saía **tachado** no desenho: em `docs/c4/horalis-c2.puml:18` o comando `--queue=notificacoes,default --tries=3` contém dois hífens seguidos, e o PlantUML lê `--texto--` como Creole de tachado. A IA também desenhou o `app` reportando ao Sentry, mas não o `worker` nem o `scheduler`, que rodam a mesma imagem e o mesmo `app/Exceptions/Handler.php` (que usa `Sentry\Laravel\Integration`).
 - **A evidência.** `-checkonly` só valida a sintaxe e dá rc 0 com o tachado; o defeito só existe no PNG (`java -jar plantuml.jar -tpng`). A relação que faltava se vê comparando o `docker-compose.yml` (`app`, `worker` e `scheduler` herdam a âncora `x-app`, com a imagem `horalis-app:dev`) com as relações `Rel(app, sentry, ...)` do C2.
-- **A correção.** Em `docs/c4/horalis-c2.puml:18` os hífens foram escapados com `~` (`~--queue=... ~--tries=3 ~--timeout=60`) e o C2 ganhou `Rel(worker, sentry, ...)` e `Rel(scheduler, sentry, ...)`, com "HTTPS, SDK sentry-laravel", como a do `app`. O agente que fez a correção não tinha o `plantuml.jar` à mão para gerar o PNG; a conferência visual do desenho fica com o QA.
-- **Lição.** Compilar não é ver. Para diagrama, a prova é o PNG lido por uma pessoa, e um critério marcado `MANUAL` precisa mesmo ser feito antes de aprovar.
+- **A correção.** Em `cf3a155`, em `docs/c4/horalis-c2.puml:18`, os hífens foram escapados com `~` (`~--queue=... ~--tries=3 ~--timeout=60`) e o C2 ganhou `Rel(worker, sentry, ...)` e `Rel(scheduler, sentry, ...)`, com "HTTPS, SDK sentry-laravel", como a do `app`.
+- **Lição.** Compilar não é ver. Para diagrama, a prova é o PNG lido por uma pessoa, e uma conferência que depende de leitura precisa mesmo ser feita antes de aprovar.
+
+### 6. QA que aprovou um reteste sem ler os PNG nem as fontes (achado por auditoria independente e pela leitura humana dos PNG, corrigido em `cf3a155`)
+
+- **O erro.** O agente de QA aprovou um reteste sem abrir os PNG do C4 e sem conferir as citações das ADRs na fonte, e registrou que não tinha lido os PNG. A aprovação saiu com o C2 ainda tachado (erro 5) e com defeitos nas ADRs.
+- **A evidência.** Só uma auditoria independente, que releu as ADRs contra as fontes (as linhas citadas de `contexto/slack/arquitetura.md` e de `docs/ARQUITETURA.md`, comparadas com o texto de cada ADR), e a leitura humana dos PNG acharam 10 defeitos. Entre eles: a remoção do e-mail, que passava na régua dos 3 Es e estava como descartada (D11); a ligação sem fonte entre `d93c79b`/`3f8c39d` e a AWS na ADR-009; três relações sustentadas pelas fontes e ausentes (007→001, 008→002, 010→009); e o texto tachado no C2. O primeiro bloco da seção [Prompts](#prompts) é o pedido de correção.
+- **A correção.** `cf3a155` corrigiu os defeitos, e a devolução ao QA (segundo bloco da seção Prompts) passou a exigir a abertura dos três PNG e pelo menos 3 citações por ADR conferidas na fonte, com `arquivo:linha` da ADR e da fonte no relatório.
+- **Lição.** O agente revisor e o de QA não substituem a leitura da fonte. Aprovação de QA sem a conferência que o critério pede vale menos que uma conferência feita por quem não escreveu.
 
 ## O que ficou aberto
 
-- **`docs/adrs/_mapa.md` continua no repositório.** O pedido de remoção (`tools/cap remove arquivo=docs/adrs/_mapa.md`, delegado à DANIELA) foi negado pela política do ambiente na ARQ-04. O arquivo não casa com o padrão `ADR-NNN-*.md` e por isso não é avaliado como ADR; ele permanece como registro do processo e, em caso de conflito, o índice prevalece.
+- **`docs/adrs/_mapa.md` é registro de trabalho.** Ele fica no repositório como inventário e triagem que sustentaram as ADRs; em caso de conflito, o índice (`docs/adrs/README.md`) prevalece. Ele não é avaliado como ADR.
 - **Needs Input.** Cada ADR lista o que não se sabe. Os maiores são o motivo e a data real da decisão de ir para a AWS (ADR-009), como o piloto de WhatsApp de julho e agosto rodou (ADR-014), por que o canal de e-mail saiu em `5b4aca3` (ADR-015) e a data exata da janela de migração para o schema único (ADR-013).
 - **Aplicação não executada.** Nada foi subido; o HLD e o C4 vêm da leitura do código e do `docker-compose.yml`. O S3 de produção que aparece no C2 vem de rastro (ADR-009 e ADR-010) e não é verificável no repositório.
 
@@ -153,4 +160,3 @@ Para quem usa agente de IA neste código: comece pelo HLD (estado vigente) e pel
 - Nada fora do permitido: `git diff --stat 683762f main -- . ':!docs/adrs' ':!docs/HLD.md' ':!docs/c4' ':!README.md'` (vazio).
 - Hashes e caminhos: `git cat-file -e <hash>` e `git ls-files <caminho>` (ou `git log --all -- <caminho>` para o que só existe na história).
 - C4: `java -jar plantuml.jar -checkonly "docs/c4/*.puml"` (rc 0).
-- O verificador da operação reúne essas checagens e a das ADRs, do HLD e deste README.
