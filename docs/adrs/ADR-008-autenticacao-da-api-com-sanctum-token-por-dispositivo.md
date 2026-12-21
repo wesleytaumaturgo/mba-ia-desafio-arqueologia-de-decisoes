@@ -1,0 +1,53 @@
+# ADR-008: Autenticação da API com Laravel Sanctum, um token opaco por dispositivo
+
+- **Status:** Accepted
+- **Data:** 2021-02-17
+- **Relações:**
+  - Depends on: [ADR-007: API REST versionada na URL (`/api/v1`) dentro do mesmo monólito](ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md)
+
+## Contexto
+
+A API do app do paciente (ADR-007) precisava de autenticação própria: até então o sistema só tinha login por e-mail e senha para a equipe da clínica, com sessão em arquivo (`docs/ARQUITETURA.md`, seção Autenticação). Na conversa de 2021-02-17, Beatriz Nogueira trouxe a proposta de JWT com tymon/jwt-auth, "que eu usava no meu emprego anterior" (`contexto/slack/arquitetura.md`, 10:20).
+
+## Opções consideradas
+
+1. **JWT com tymon/jwt-auth.** Proposta de Beatriz. Juliana Prado: "jwt stateless é chato de revogar. paciente perde o celular, clínica bloqueia o paciente, como derruba o token?". Beatriz sugeriu blacklist no cache ou token curto com refresh (10:24 e 10:25). Descartada por Rafael Lima: "aí a gente reinventa sessão em cima de jwt" (10:27).
+2. **Laravel Sanctum, com token opaco guardado no banco.** Escolhida. Rafael: "revogar é apagar a linha". Beatriz concordou: "é oficial do laravel, menos uma dependência de terceiro. topo Sanctum" (10:27 e 10:28).
+
+## Decisão
+
+"Fechado: REST, /api/v1, Sanctum com um token por dispositivo" (Rafael, 2021-02-17 10:30). A tabela `personal_access_tokens` fica no schema da clínica: como o paciente faz login antes de o sistema saber a clínica, o app manda o slug da clínica no login e no header `X-Clinica`, e o middleware ajusta o `search_path` antes do Sanctum (Rafael, 2021-02-18 15:20, em resposta à pergunta de Beatriz às 15:12).
+
+Implementação nos commits:
+
+- `4381c6b` (2021-03-02, "feat(api): instala sanctum"): laravel/sanctum, `config/sanctum.php`, a migration da tabela de tokens em `database/migrations/tenant/2019_12_14_000001_create_personal_access_tokens_table.php`, e a rota passa de `auth:api` para `auth:sanctum`.
+- `e75f608` (2021-03-04, "feat(api): login do paciente por token"): cria `app/Http/Controllers/Api/V1/AuthController.php` e altera `app/Http/Middleware/DefinirSchemaTenant.php`, que passa a achar a clínica pelo header `X-Clinica` quando não há usuário autenticado.
+
+No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `routes/api.php` (`POST /api/v1/auth/token`).
+
+## Consequências
+
+### Positivas
+
+- Revogar um token é apagar a linha no banco (motivo dado por Rafael); a clínica pode bloquear um paciente, o caso levantado por Juliana.
+- Uma dependência de terceiro a menos (Beatriz).
+- O Sanctum segue no HEAD. A tabela de tokens ganhou expiração em 2023, no commit `40d1dc9` (2023-07-11, "chore: upgrade para laravel 10 e php 8.2"), com a migration `database/migrations/2023_07_11_140500_add_expires_at_to_personal_access_tokens_table.php`. A fonte não registra o motivo da expiração.
+
+### Negativas
+
+- O login depende de o app informar a clínica (slug e header `X-Clinica`) antes de o sistema saber quem é o paciente (Slack, 2021-02-18 15:12 e 15:20), porque os tokens ficavam no schema da clínica (ADR-002).
+
+## Evidências
+
+- Commits: `4381c6b`, `e75f608`, `40d1dc9`.
+- Arquivos no HEAD: `config/sanctum.php`, `app/Http/Controllers/Api/V1/AuthController.php`, `routes/api.php`, `composer.json`, `database/migrations/2023_07_11_140500_add_expires_at_to_personal_access_tokens_table.php`. Removido na história da main: `app/Http/Middleware/DefinirSchemaTenant.php`.
+- Rastros: `contexto/slack/arquitetura.md` (2021-02-17 e 2021-02-18).
+
+## Divergências entre fontes
+
+- **Onde ficam os tokens.** O Slack de 2021-02-18 diz que a tabela fica no schema da clínica, com o header `X-Clinica`. O HEAD não usa mais isso: `9356b12` (2022-07-12, "fix(api): tenant identificado pelo dono do token") removeu o middleware `IdentificarTenantPorCabecalho` e o tenant passa a ser identificado pelo dono do token. Adotado o Slack para a decisão de 2021, que vale para 2021; a mudança de 2022 vem do fim do schema por clínica e fica registrada na ADR dessa decisão.
+
+## Needs Input
+
+- Não há registro de como o app identifica o dispositivo ("um token por dispositivo") nem da política de expiração dos tokens antes de 2023.
+- O motivo de a expiração (`expires_at`) ter entrado em 2023 não consta de nenhuma fonte.
