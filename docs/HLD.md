@@ -1,6 +1,6 @@
 # HLD da Horalis: o sistema como está no HEAD
 
-Este documento descreve a Horalis como o código está hoje, conferido arquivo a arquivo no HEAD `0c41d16`. Cada afirmação aponta para o caminho que a sustenta. O porquê das decisões fica nas ADRs vigentes (seção "ADRs vigentes" no fim); aqui vai o que existe, como se encaixa e quais riscos o código mostra. Riscos e problemas vistos ficam só neste documento, nunca nas ADRs.
+Este documento descreve a Horalis como o código está hoje, conferido arquivo a arquivo no código do sistema original, cujo último commit é `989d7cc` (2025-11-18); depois dele o código não muda, e as entregas desta reconstrução só acrescentam documentos. Cada afirmação aponta para o caminho que a sustenta. O porquê das decisões fica nas ADRs vigentes (seção "ADRs vigentes" no fim); aqui vai o que existe, como se encaixa e quais riscos o código mostra. Riscos e problemas vistos ficam só neste documento, nunca nas ADRs.
 
 Limite da conferência: o repositório traz o ambiente de desenvolvimento (`docker-compose.yml`), não a produção. O que se sabe da produção vem dos rastros resumidos na [ADR-009](adrs/ADR-009-migracao-da-vps-para-a-aws.md) e está marcado como "rastro" onde aparece. Não há infraestrutura como código nem configuração de produção no repositório.
 
@@ -60,16 +60,16 @@ Tudo vive em `app/`. Os componentes do container da aplicação, por responsabil
 
 | Componente | Caminhos | O que faz |
 |---|---|---|
-| Painel web | `app/Http/Controllers/AgendaController.php`, `AgendamentoController.php`, `PacienteController.php`, `ProfissionalController.php`, `ListaEsperaController.php`, `AnexoController.php`, `Auth/LoginController.php`; views em `resources/views/` | Telas Blade da recepção |
-| API v1 | `app/Http/Controllers/Api/V1/AuthController.php`, `HorarioController.php`, `AgendamentoController.php`; `app/Http/Resources/AgendamentoResource.php` | Endpoints JSON do app do paciente |
-| Multitenância | `app/Tenancy/TenantContext.php`, `TenantScope.php`, `BelongsToTenant.php`; `app/Http/Middleware/IdentificarTenant.php` | Descobre a clínica do usuário autenticado, guarda no `TenantContext` e filtra os modelos por `tenant_id` |
+| Painel web | `app/Http/Controllers/AgendaController.php`, `app/Http/Controllers/AgendamentoController.php`, `app/Http/Controllers/PacienteController.php`, `app/Http/Controllers/ProfissionalController.php`, `app/Http/Controllers/ListaEsperaController.php`, `app/Http/Controllers/AnexoController.php`, `app/Http/Controllers/Auth/LoginController.php`; views em `resources/views/` (por exemplo `resources/views/layouts/painel.blade.php`) | Telas Blade da recepção |
+| API v1 | `app/Http/Controllers/Api/V1/AuthController.php`, `app/Http/Controllers/Api/V1/HorarioController.php`, `app/Http/Controllers/Api/V1/AgendamentoController.php`; `app/Http/Resources/AgendamentoResource.php` | Endpoints JSON do app do paciente |
+| Multitenância | `app/Tenancy/TenantContext.php`, `app/Tenancy/TenantScope.php`, `app/Tenancy/BelongsToTenant.php`; `app/Http/Middleware/IdentificarTenant.php` | Descobre a clínica do usuário autenticado, guarda no `TenantContext` e filtra os modelos por `tenant_id` |
 | Agenda | `app/Agenda/Disponibilidade.php` | Calcula horários livres e detecta conflito, considerando faixas do profissional, bloqueios e feriados (`config/feriados.php`) |
-| Lembretes | `app/Console/Commands/EnfileirarLembretes.php`, `app/Jobs/EnviarLembreteAgendamento.php`, `app/Lembretes/*` | Enfileira, envia e faz o fallback entre canais |
+| Lembretes | `app/Console/Commands/EnfileirarLembretes.php`, `app/Jobs/EnviarLembreteAgendamento.php`, `app/Lembretes/CanalLembrete.php`, `app/Lembretes/CanalComFallback.php`, `app/Lembretes/FabricaDeCanais.php`, `app/Lembretes/FalhaNoEnvioDoLembrete.php`, `app/Lembretes/Telefone.php`, `app/Lembretes/Canais/WhatsAppCloud.php`, `app/Lembretes/Canais/SmsTwilio.php`, `app/Lembretes/Canais/LogCanal.php` | Enfileira, envia e faz o fallback entre canais |
 | Anexos | `app/Anexos/ArmazenamentoAnexos.php`, `app/Http/Controllers/AnexoController.php` | Grava no S3 e entrega por URL pré-assinada |
 | Criptografia | `app/Criptografia/HashCpf.php`, casts `encrypted` em `app/Models/Paciente.php` e `app/Models/Agendamento.php`, `app/Console/Commands/CriptografarDadosPacientes.php` | Campo cifrado e hash de busca do CPF |
 | Eventos | `app/Events/AgendamentoStatusAlterado.php`, `app/Listeners/RegistrarMudancaDeStatus.php`, `app/Listeners/AvisarListaEspera.php`, `app/Providers/EventServiceProvider.php` | Reage à mudança de status do agendamento |
 | Relatórios | `app/Console/Commands/RelatorioFaltas.php` | Taxa de faltas por profissional e mês |
-| Modelos | `app/Models/*` | Agendamento, Anexo, Bloqueio, ListaEspera, Paciente, Profissional, Servico, Tenant, User, Disponibilidade |
+| Modelos | `app/Models/Agendamento.php`, `app/Models/Anexo.php`, `app/Models/Bloqueio.php`, `app/Models/Disponibilidade.php`, `app/Models/ListaEspera.php`, `app/Models/Paciente.php`, `app/Models/Profissional.php`, `app/Models/Servico.php`, `app/Models/Tenant.php`, `app/Models/User.php` | Entidades da clínica |
 
 Lembretes em detalhe:
 
@@ -105,7 +105,7 @@ Decisões vigentes: [ADR-004](adrs/ADR-004-fila-redis-e-worker-dedicado-para-lem
 
 ## 5. Modelo de dados
 
-Banco PostgreSQL, schema único. Migrations em `database/migrations/`.
+Banco PostgreSQL, schema único. Migrations em `database/migrations/` (por exemplo `database/migrations/2019_05_06_140000_create_tenants_table.php` e `database/migrations/2019_04_18_171000_create_agendamentos_table.php`).
 
 | Tabela | Conteúdo | Observações |
 |---|---|---|
@@ -122,7 +122,7 @@ Banco PostgreSQL, schema único. Migrations em `database/migrations/`.
 Regras de dado visíveis no código:
 
 - `cpf` e `notas_clinicas` são gravados cifrados (cast `encrypted`, com a `APP_KEY`). A busca por CPF usa `cpf_hash`, um HMAC-SHA256 dos dígitos com `CPF_HASH_KEY` (`app/Criptografia/HashCpf.php`). Decisão: [ADR-012](adrs/ADR-012-criptografia-de-cpf-e-notas-clinicas-por-campo-com-hash-para-busca.md).
-- O `tenant_id` foi acrescentado às tabelas da clínica pela migration `2022_06_09_162000_add_tenant_id_to_tabelas_da_clinica.php`, como coluna anulável; a coluna de schema de `tenants` saiu em `2022_06_28_113000_remove_schema_from_tenants_table.php`.
+- O `tenant_id` foi acrescentado às tabelas da clínica pela migration `database/migrations/2022_06_09_162000_add_tenant_id_to_tabelas_da_clinica.php`, como coluna anulável; a coluna de schema de `tenants` saiu em `database/migrations/2022_06_28_113000_remove_schema_from_tenants_table.php`.
 - O fuso é por clínica; `inicio` e `fim` são gravados como data e hora locais da clínica.
 
 ## 6. Interfaces públicas
@@ -202,8 +202,8 @@ Problemas e riscos vistos no código do HEAD. Cada item diz onde está a evidên
 |---|---|---|---|
 | R1 | O `TenantScope` não filtra nada quando não há clínica no contexto (`if ($contexto->ativo())`). No `worker`, no `scheduler` e em comandos Artisan o contexto nunca é preenchido, então qualquer consulta por modelo ali enxerga todas as clínicas. Hoje o job relê o agendamento por id e o comando filtra `tenant_id` na mão, mas a proteção depende de cada autor lembrar disso | `app/Tenancy/TenantScope.php`, `app/Jobs/EnviarLembreteAgendamento.php`, `app/Console/Commands/EnfileirarLembretes.php` | Vazamento entre clínicas em código novo fora de requisição |
 | R2 | `tenant_id` é anulável nas tabelas que o receberam por migration (`profissionais`, `servicos`, `disponibilidades`, `bloqueios`, `pacientes`, `agendamentos`, `anexos`). Linha sem `tenant_id` escapa de qualquer filtro por clínica e de `exists` e `unique` por clínica | `database/migrations/2022_06_09_162000_add_tenant_id_to_tabelas_da_clinica.php` | Dado órfão visível ou invisível por engano |
-| R3 | No HEAD, `TrustProxies` não confia em nenhum proxy (`$proxies` sem valor desde `40d1dc9`; não há `config/trustedproxy.php`). Atrás de um balanceador, IP, host e protocolo vêm do proxy, não do cliente: o limite de 60 por minuto por IP passa a contar o IP do balanceador e URLs geradas podem sair com o esquema errado. A [ADR-009](adrs/ADR-009-migracao-da-vps-para-a-aws.md) cita `69b2887`, que ligava a confiança em todos os proxies; o commit `40d1dc9` voltou o campo ao valor vazio. Não dá para saber, pelo repositório, se a produção compensa isso por outro meio | `app/Http/Middleware/TrustProxies.php`, `40d1dc9`, `69b2887` | Limite de requisição e URLs incorretos em produção, se não houver outra configuração |
-| R4 | Tokens do Sanctum sem validade: `sanctum.expiration` é `null` e `createToken` não informa `expiresAt`. A coluna `expires_at` existe desde `2023_07_11_140500_add_expires_at_to_personal_access_tokens_table.php`, mas nenhum código a preenche. Um token vazado vale até alguém apagá-lo; não há rota de revogação nem de logout na API | `config/sanctum.php`, `app/Http/Controllers/Api/V1/AuthController.php`, `routes/api.php` | Credencial de longa vida no aparelho do paciente |
+| R3 | No HEAD, `TrustProxies` não confia em nenhum proxy (`$proxies` sem valor desde `40d1dc9`; não há arquivo de configuração de proxies confiáveis em `config/`). Atrás de um balanceador, IP, host e protocolo vêm do proxy, não do cliente: o limite de 60 por minuto por IP passa a contar o IP do balanceador e URLs geradas podem sair com o esquema errado. A [ADR-009](adrs/ADR-009-migracao-da-vps-para-a-aws.md) cita `69b2887`, que ligava a confiança em todos os proxies; o commit `40d1dc9` voltou o campo ao valor vazio. Não dá para saber, pelo repositório, se a produção compensa isso por outro meio | `app/Http/Middleware/TrustProxies.php`, `40d1dc9`, `69b2887` | Limite de requisição e URLs incorretos em produção, se não houver outra configuração |
+| R4 | Tokens do Sanctum sem validade: `sanctum.expiration` é `null` e `createToken` não informa `expiresAt`. A coluna `expires_at` existe desde `database/migrations/2023_07_11_140500_add_expires_at_to_personal_access_tokens_table.php`, mas nenhum código a preenche. Um token vazado vale até alguém apagá-lo; não há rota de revogação nem de logout na API | `config/sanctum.php`, `app/Http/Controllers/Api/V1/AuthController.php`, `routes/api.php` | Credencial de longa vida no aparelho do paciente |
 | R5 | A criação de agendamento do painel não usa transação nem trava. A da API usa `lockForUpdate` no profissional. Duas recepcionistas podem gravar o mesmo horário ao mesmo tempo, porque não há restrição de unicidade no banco | `app/Http/Controllers/AgendamentoController.php`, `app/Http/Controllers/Api/V1/AgendamentoController.php`, `app/Agenda/Disponibilidade.php` | Agendamento duplo no mesmo horário |
 | R6 | Chaves únicas e sem rotação prevista: a `APP_KEY` cifra CPF, notas clínicas, cookies e sessão, e a `CPF_HASH_KEY` gera o hash de busca. Trocar a `APP_KEY` torna ilegíveis os campos cifrados, e trocar a `CPF_HASH_KEY` invalida a busca por CPF. Não há comando de recifragem; o `pacientes:criptografar` só cifra o que está em texto puro | `config/app.php`, `app/Criptografia/HashCpf.php`, `app/Console/Commands/CriptografarDadosPacientes.php` | Perda de acesso aos dados em caso de rotação ou vazamento da chave |
 | R7 | O contêiner `app` roda `migrate --force` e `db:seed --force` a cada subida. O seed só age em banco sem clínicas, mas cria usuários com a senha `password` e o `.env.example` traz `APP_DEBUG=true` e chaves fixas. Se essa imagem ou esse entrypoint chegar a um ambiente real, as credenciais de desenvolvimento vão junto. Não há como saber, pelo repositório, qual entrypoint a produção usa | `docker/entrypoint.sh`, `database/seeders/DatabaseSeeder.php`, `database/seeders/ClinicaBemEstarSeeder.php`, `.env.example` | Credencial padrão e migração automática em ambiente real |

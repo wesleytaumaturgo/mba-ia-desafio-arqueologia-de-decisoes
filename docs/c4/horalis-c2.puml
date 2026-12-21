@@ -1,7 +1,7 @@
 @startuml horalis-c2
 !include <C4/C4_Container>
 
-title C2 - Contêineres da Horalis (docker-compose.yml no HEAD 0c41d16)
+title C2 - Contêineres da Horalis (docker-compose.yml no código até 989d7cc)
 
 LAYOUT_WITH_LEGEND()
 

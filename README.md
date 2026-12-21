@@ -19,7 +19,7 @@ O histórico do git prova o que mudou e quando, mas não diz por quê. Os rastro
 
 | Ferramenta | Papel neste trabalho |
 |---|---|
-| **SAMARINA** | Orquestradora do trabalho. Divide a entrega em features (ARQ-01 a ARQ-07), entrega a cada uma o texto, os critérios de aceite e a lista de arquivos permitidos, roda a verificação e o gate e registra cada execução num ledger de evidências (os `EV-nnn` citados abaixo). Quem aprova uma feature é o humano que conduz. |
+| **SAMARINA** | Orquestradora do trabalho. Divide a entrega em features (ARQ-01 em diante, mais as de correção), entrega a cada uma o texto, os critérios de aceite e a lista de arquivos permitidos, roda a verificação e o gate e registra cada execução num ledger de evidências (os `EV-nnn` citados abaixo). Quem aprova uma feature é o humano que conduz. |
 | **Squad DESAFIO** | Os agentes que executam as features. Cada feature tem duas etapas: o **DIEGO** (backend) escreve o documento dentro dos arquivos permitidos e o **RENATA** revisa contra os critérios e a evidência. O revisor só aprova com a verificação executada e verde. |
 | **Verificador da operação** (`verifica-arqueologia.mjs`) | Não é IA: é um script determinístico que confere o que a IA não pode garantir sozinha. Ele checa a base `683762f` como ancestral do HEAD, que nada mudou fora de `docs/adrs`, `docs/HLD.md`, `docs/c4` e `README.md`, 8 a 16 ADRs, nome, numeração, metadados, seções, existência de hashes e caminhos, relações com par de volta, Mermaid igual aos metadados, as 10 seções do HLD e a compilação dos `.puml` com PlantUML. É a prova de cada rodada. |
 | **git** | Fonte primária e árbitro: `git log`, `git show`, `git cat-file -e`, `git log -S` e `-G`. O que a IA afirmou sobre o código só valeu depois de passar por ele. |
@@ -37,6 +37,7 @@ A ordem seguiu a sugerida pelo briefing, uma feature por commit, todos por cima 
 5. **HLD do sistema no HEAD (ARQ-05, `b4fab11`)**: [`docs/HLD.md`](docs/HLD.md), conferido no código e no `docker-compose.yml`.
 6. **C4 níveis 1 a 3 (ARQ-06, `b27da42`)**: [`docs/c4/`](docs/c4/), compilando com PlantUML.
 7. **Este README (ARQ-07)**.
+8. **QA: prova dos critérios com evidência e auditoria independente.** Com as cinco entregas no lugar, o QA rodou a prova dos critérios (`bash scripts/prova-criterios.sh`; **EV-044**, exit 0: `PROVA OK: 17 passou, 0 falhou, 10 manual (de 27)`, em que os critérios "manual" exigem leitura humana) e fez uma auditoria independente contra as fontes, que reprovou uma feature (**EV-045**). As correções entraram como features por cima da base, sem reescrever o histórico: o resíduo de contagem e a ressalva do GraphQL (ARQ-08, `5cb2f1c`), as relações entre ADRs que faltavam (ARQ-10, `9b1147d`) e as datas, a implementação e os Needs Input conforme as fontes (ARQ-11, `5aa6953`). O erro 4 abaixo é o das relações.
 
 Duas escolhas de método:
 
@@ -84,7 +85,7 @@ O que esses prompts têm em comum: dizem **o que é prova** (hash e caminho conf
 
 ## Erros da IA que foram pegos
 
-Cada item traz a evidência, a correção e a situação atual. Os três estão corrigidos; os itens 2 e 3 foram fechados na feature F08, cujo commit é a evidência da correção (`git log --oneline -- docs/adrs/_mapa.md`).
+Cada item traz a evidência, a correção e a situação atual. Os quatro estão corrigidos; os itens 2 e 3 foram fechados na feature F08, cujo commit é a evidência da correção (`git log --oneline -- docs/adrs/_mapa.md`), e o item 4, achado pela auditoria independente de QA, foi fechado na ARQ-10 (`9b1147d`).
 
 ### 1. Mermaid do índice reprovado pelo verificador (corrigido)
 
@@ -104,6 +105,17 @@ Cada item traz a evidência, a correção e a situação atual. Os três estão 
 - **O erro.** `docs/adrs/_mapa.md:24` diz "163 commits de 2019-04-01 (`c5c258b`) a 2025-11-18 (`989d7cc`), mais `c6caa5f` e `683762f` do desafio". Isso soma 165.
 - **A evidência.** `git rev-list --count 989d7cc` dá **161**, e `git rev-list --count 683762f` dá **163**. Ou seja, os 163 do briefing incluem os dois commits do desafio (`c6caa5f` e `683762f`), e o código original tem 161. Os seis autores conferem: `git shortlog -s -n 989d7cc` mostra 44, 37, 34, 21, 18 e 7 commits.
 - **A correção.** Nenhum documento de decisão (ADR, índice, HLD) usa esse número, só o mapa. Na F08, `docs/adrs/_mapa.md:24` passou a dizer 161 commits originais, mais 2 do desafio, 163 no total, e os números conferem com os dois `git rev-list --count` acima. A evidência da correção é o commit da F08 (`git log --oneline -- docs/adrs/_mapa.md`).
+
+### 4. Relações entre ADRs que as fontes sustentam e faltavam (achado pela auditoria independente de QA, corrigido na ARQ-10)
+
+- **O erro.** As ADRs tinham só 7 pares de relação nos metadados, e o verificador as dava por boas (**EV-043**: `Mermaid igual às relações dos metadados (7 pares)`). Mas ele só confere as relações que existem; relação ausente ele não vê. A auditoria independente de QA, lendo as ADRs contra as fontes, achou quatro relações sustentadas pelas fontes e sem registro: a ADR-013 emenda a ADR-008, a ADR-005 depende da ADR-006, e a ADR-011 depende da ADR-004 e da ADR-009.
+- **A evidência (as linhas das fontes).**
+  - 013 amends 008: `contexto/atas/2022-05-20-reuniao-tenancy.md:81`, "Ajustar API `/api/v1` e jobs para carregar o tenant (token e payload)", e o commit `9356b12`. Só a parte dos tokens no schema da clínica com o header `X-Clinica` deixou de valer; o Sanctum e o token por dispositivo seguem.
+  - 005 depends on 006: `contexto/slack/arquitetura.md:56`, "o job não chama o Twilio direto. cria uma interface `CanalLembrete`", e `:60`, "Marcos, você pluga o Twilio em cima?".
+  - 011 depends on 004: `contexto/slack/arquitetura.md:126`, "sessão é só SESSION_DRIVER=redis, usa a conexão que já existe" (a conexão Redis da fila).
+  - 011 depends on 009: `contexto/slack/arquitetura.md:122`, "a sessão vai pro Redis, que a gente já tem no ElastiCache", e `:105`, "a migração da VPS pra AWS terminou na sexta. RDS, ElastiCache, aplicação e worker rodando lá".
+- **A correção.** Commit `9b1147d` (ARQ-10): a emenda foi escrita nas duas pontas do par (`Amends` em `docs/adrs/ADR-013-schema-unico-com-tenant-id-e-escopo-global.md:7` e `Amended by` em `docs/adrs/ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md:7`) e as três dependências entraram nas ADRs que dependem (`docs/adrs/ADR-005-sms-via-twilio-como-canal-dos-lembretes.md:6`, `docs/adrs/ADR-011-sessoes-no-redis.md:6` e `:7`); o grafo de `docs/adrs/README.md` passou a ter as mesmas arestas. O verificador flagrou o Mermaid adiantado em relação aos metadados numa rodada intermediária (**EV-046**, exit 1: `seta do Mermaid sem relação nos metadados: 8-13, 5-6, 4-11, 9-11`) e passou com os dois alinhados: `Mermaid igual às relações dos metadados (11 pares)` (**EV-047**, exit 0).
+- **Lição.** Verificação mecânica prova que o que está escrito é consistente, não que está completo. A completude só apareceu relendo cada ADR contra a fonte, por quem não escreveu.
 
 ## O que ficou aberto
 

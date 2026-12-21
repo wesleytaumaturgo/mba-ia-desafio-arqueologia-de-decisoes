@@ -1,7 +1,7 @@
 @startuml horalis-c1
 !include <C4/C4_Context>
 
-title C1 - Contexto do sistema Horalis (HEAD 0c41d16)
+title C1 - Contexto do sistema Horalis (código até 989d7cc)
 
 LAYOUT_WITH_LEGEND()
 
