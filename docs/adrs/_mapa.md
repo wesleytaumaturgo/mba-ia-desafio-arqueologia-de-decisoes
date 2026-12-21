@@ -1,6 +1,6 @@
 # Mapa de candidatos a decisão (ARQ-01)
 
-Arquivo de trabalho. A ARQ-04 leva os descartados para o índice (`docs/adrs/README.md`) e apaga este arquivo. Nada aqui é ADR: é o inventário e a triagem que sustentam as ADRs das próximas features.
+Registro de trabalho da investigação, mantido como evidência do processo. Os descartados oficiais estão no índice (`docs/adrs/README.md`), que prevalece sobre este mapa. Nada aqui é ADR: é o inventário e a triagem que sustentaram as ADRs.
 
 Convenções:
 
