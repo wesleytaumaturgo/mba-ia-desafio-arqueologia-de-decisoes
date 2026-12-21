@@ -32,7 +32,7 @@ Implementação:
 
 ### Positivas
 
-- O lembrete passa a chegar por um canal que o paciente lê, que era o motivo da decisão. As fontes de 2020 não trazem número posterior de faltas; o único número comparável vem de 2023 e é do piloto do WhatsApp (faltas de 18% para 11%, Slack #geral, 2023-09-12 10:02), em outra decisão.
+- Expectativa, não resultado medido: a premissa das clínicas era que o paciente não lê e-mail e leria o SMS (Slack, 2020-03-10 10:02 a 10:06). As fontes de 2020 não trazem número posterior de faltas que confirme isso; o único número comparável vem de 2023 e é do piloto do WhatsApp (faltas de 18% para 11%, Slack #geral, 2023-09-12 10:02), em outra decisão. Ver Needs Input.
 
 ### Negativas
 
@@ -56,3 +56,4 @@ Implementação:
 - Custo por SMS: Marcos prometeu uma planilha ("uns centavos, te mando a planilha") que não está no material exportado. Falta saber o valor e o volume usados na conta.
 - Critério para escolher o canal por clínica: foi adiado ("um canal pra todo mundo, no .env") e nenhuma fonte diz se foi retomado.
 - Não há registro de comparação com outros provedores de SMS além do Twilio.
+- Se o SMS reduziu as faltas: nenhuma fonte de 2020 em diante mede a taxa de faltas depois da troca. Falta saber a taxa antes e depois, por clínica.

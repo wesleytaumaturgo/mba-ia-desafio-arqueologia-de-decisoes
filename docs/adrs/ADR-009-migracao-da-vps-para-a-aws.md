@@ -33,12 +33,12 @@ Evidências no código, da época da migração:
 
 ### Positivas
 
-- A aplicação passou a poder rodar em mais de uma instância atrás de um balanceador: a segunda instância entrou em 2021-08-09 (Slack, 2021-08-10 09:12) e, depois dos ajustes da ADR-010 e da ADR-011, voltou ao balanceador em 2021-08-18 (08:50).
+- A aplicação passou a rodar em mais de uma instância atrás de um balanceador: a segunda instância entrou em 2021-08-09 (Slack, 2021-08-10 09:12) e, depois dos ajustes da ADR-010 e da ADR-011, voltou ao balanceador em 2021-08-18 (08:50). O que as fontes ligam a isso é o commit `69b2887` (2021-05-11), que prepara a aplicação para rodar atrás de um balanceador; nenhuma fonte diz que as várias instâncias eram o objetivo da migração, e atribuí-las à AWS é inferência.
 - O banco e o Redis passaram a ser serviços gerenciados (RDS e ElastiCache), segundo a mensagem de 2021-06-07. O RDS ainda aparece em 2024, na atualização agendada com cerca de 10 minutos de indisponibilidade (Slack, 2024-02-07 09:40).
 
 ### Negativas
 
-- Com mais de uma instância, o que estava em disco local deixou de funcionar: o anexo "sumiu" e usuários foram deslogados em 2021-08-10 (ADR-010 e ADR-011).
+- Em 2021-08-10, um dia depois da segunda instância, o anexo "sumiu" e usuários foram deslogados (Slack, ADR-010 e ADR-011). A coincidência de datas aponta para o que estava em disco local, mas ligar a quebra à migração para a AWS é inferência; as fontes só ligam os dois problemas à segunda instância.
 - O deploy da VPS (`scripts/deploy.sh`) deixou de existir no repositório. As fontes mencionam "a pipeline" de deploy em 2022 (postmortem), mas não há infraestrutura como código nem configuração de produção no repositório.
 - O `docs/ARQUITETURA.md` (2019) continua descrevendo a VPS e não foi atualizado; ver Divergências.
 
@@ -59,4 +59,5 @@ Evidências no código, da época da migração:
 - **Por que a AWS e não outro provedor**, e quais alternativas foram avaliadas.
 - **Quando a decisão foi tomada.** Só existe o aviso de conclusão (2021-06-07), sem a conversa anterior. Ficaram de fora do export as calls e DMs (`contexto/LEIA-ME.md`).
 - **Custo.** Nenhuma fonte traz o custo da VPS ou da AWS.
+- Se a migração tinha a meta de rodar várias instâncias, e se a quebra de 2021-08-10 decorre dela: as fontes só registram a segunda instância e os dois sintomas em 2021-08-10.
 - Se o balanceador já existia na data da migração: a mensagem de 2021-08-10 fala em "a segunda instância atrás do balanceador", o que sugere um balanceador anterior, mas a conclusão de 2021-06-07 não o menciona.

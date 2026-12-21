@@ -30,7 +30,6 @@ Implementação nos commits:
 - `e1dc55f` (2023-09-06, "feat: opt-in de whatsapp no cadastro do paciente"): campo `aceita_whatsapp` em `app/Models/Paciente.php` e a migration `database/migrations/2023_09_06_104000_add_aceita_whatsapp_to_pacientes_table.php`.
 - `16d93d2` (2023-09-12, "feat: whatsapp como canal principal com fallback para sms"): cria `app/Lembretes/CanalComFallback.php` e `app/Lembretes/FabricaDeCanais.php`, e acrescenta duas linhas em `app/Lembretes/CanalLembrete.php`.
 - `0e38e8f` (2023-09-19, "test: fallback dos canais de lembrete").
-- `5b4aca3` (2023-12-05, "chore: remove canal de e-mail dos lembretes"): remove `app/Lembretes/Canais/EmailCanal.php`.
 
 No HEAD, `config/lembretes.php` tem `'canais' => ['whatsapp', 'sms']`, e `FabricaDeCanais` monta a cadeia nessa ordem; `CanalComFallback` pula o canal que não aceita o paciente e tenta o seguinte quando um deles falha, e só lança `FalhaNoEnvioDoLembrete` se nenhum enviar.
 
@@ -50,19 +49,19 @@ No HEAD, `config/lembretes.php` tem `'canais' => ['whatsapp', 'sms']`, e `Fabric
 
 ## Evidências
 
-- Commits: `174d1ba`, `e1dc55f`, `16d93d2`, `0e38e8f`, `5b4aca3`.
-- Arquivos no HEAD: `app/Lembretes/Canais/WhatsAppCloud.php`, `app/Lembretes/CanalComFallback.php`, `app/Lembretes/FabricaDeCanais.php`, `app/Lembretes/CanalLembrete.php`, `config/lembretes.php`, `app/Models/Paciente.php`, `database/migrations/2023_09_06_104000_add_aceita_whatsapp_to_pacientes_table.php`. Removido na história da main: `app/Lembretes/Canais/EmailCanal.php`.
+- Commits que implementam: `174d1ba`, `e1dc55f`, `16d93d2`, `0e38e8f`.
+- Arquivos no HEAD: `app/Lembretes/Canais/WhatsAppCloud.php`, `app/Lembretes/CanalComFallback.php`, `app/Lembretes/FabricaDeCanais.php`, `app/Lembretes/CanalLembrete.php`, `config/lembretes.php`, `app/Models/Paciente.php`, `database/migrations/2023_09_06_104000_add_aceita_whatsapp_to_pacientes_table.php`.
 - Rastros: `contexto/slack/geral.md` (2023-09-12), `contexto/slack/arquitetura.md` (2020-03-10).
 
 ## Divergências entre fontes
 
 - **Piloto e commits.** O Slack de 2023-09-12 diz que o piloto de 40 clínicas rodou em julho e agosto, mas o primeiro commit do canal de WhatsApp é de 2023-09-05 (`174d1ba`) e o opt-in, de 2023-09-06 (`e1dc55f`). Não dá para reconciliar: o piloto não tem commit no histórico e as fontes não dizem como rodou (ver Needs Input). Adotado o Slack para o piloto e os commits para a implementação que está no HEAD.
 - **Data.** O anúncio e `16d93d2` são do mesmo dia, 2023-09-12; os primeiros commits são de uma semana antes. Adotada a data do anúncio, que registra a decisão de tornar o WhatsApp o canal principal.
-- **Estado do e-mail.** `docs/ARQUITETURA.md` (2019) descreve o e-mail como o canal; o HEAD não o tem mais (`5b4aca3`). Adotado o código.
+- **Estado do e-mail.** `docs/ARQUITETURA.md` (2019) descreve o e-mail como o canal; o HEAD não o tem mais (ver Needs Input). Adotado o código.
 
 ## Needs Input
 
 - Como o piloto de julho e agosto rodou: quais clínicas, com que código, e quando foi decidido fazê-lo. A decisão de pilotar é anterior ao anúncio, e nenhuma fonte a registra.
 - Quais BSPs foram comparados e quais preços. Juliana diz só "olhamos dois BSPs".
-- Por que o canal de e-mail foi removido em `5b4aca3`. O anúncio de 2023-09-12 não o menciona e nenhuma fonte dá o motivo.
+- Por que o canal de e-mail foi removido. É um commit posterior à decisão, sem rastro do porquê: `5b4aca3` (2023-12-05, "chore: remove canal de e-mail dos lembretes") remove `app/Lembretes/Canais/EmailCanal.php` (existe só na história da main). O anúncio de 2023-09-12 não menciona o e-mail e nenhuma fonte dá o motivo; ligar a remoção a esta decisão é inferência.
 - Se o aceite do WhatsApp entrou no app do paciente na "próxima versão". O app não está no repositório.
