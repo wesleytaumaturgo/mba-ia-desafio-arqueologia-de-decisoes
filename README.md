@@ -84,7 +84,7 @@ O que esses prompts têm em comum: dizem **o que é prova** (hash e caminho conf
 
 ## Erros da IA que foram pegos
 
-Cada item traz a evidência, a correção e a situação atual. Um deles não está corrigido, e isso está dito.
+Cada item traz a evidência, a correção e a situação atual. Os três estão corrigidos; os itens 2 e 3 foram fechados na feature F08, cujo commit é a evidência da correção (`git log --oneline -- docs/adrs/_mapa.md`).
 
 ### 1. Mermaid do índice reprovado pelo verificador (corrigido)
 
@@ -92,22 +92,22 @@ Cada item traz a evidência, a correção e a situação atual. Um deles não es
 - **A correção.** Nós `ADR004`, `ADR003` (sem hífen), uma aresta por par dos metadados e `<-->` para o `relates to` simétrico entre a 010 e a 011. Resultado: `Mermaid igual às relações dos metadados (7 pares)` (**EV-019**, exit 0). O grafo final está em `docs/adrs/README.md:31-39`.
 - **Lição.** O diagrama parecia correto à vista e só a conferência mecânica contra os metadados mostrou o problema. Por isso a regra "Mermaid exatamente igual aos metadados" foi checada por script, não por leitura.
 
-### 2. "Só o commit do documento fala de GraphQL" ficou falso depois dos nossos próprios commits (corrigido na ADR-007; resíduo no índice e no mapa)
+### 2. "Só o commit do documento fala de GraphQL" ficou falso depois dos nossos próprios commits (corrigido na ADR-007 e, na F08, no índice e no mapa)
 
 - **O erro.** O mapa registrou, em `docs/adrs/_mapa.md:65`, que `git log -S graphql` só encontra `fd9a487` (2019-06-14, o commit do `docs/ARQUITETURA.md`), e com isso sustentou que o GraphQL de 2019 foi só intenção. A afirmação era verdadeira quando foi escrita. Depois, os próprios documentos da reconstrução passaram a conter a palavra.
 - **A evidência.** Rodando de novo `git log --all -i -G graphql --format="%h %ad %s" --date=short`, hoje saem quatro commits: `fd9a487` (2019-06-14, o documento original) e os três da reconstrução que mencionam o termo, `7709e60`, `c3bcf76` e `0c41d16`.
 - **A correção.** A [ADR-007](docs/adrs/ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md) (linha 55) já diz que a busca "só encontra o commit do documento, `fd9a487`, além do commit de inventário desta própria reconstrução", e adota o Slack de 2021 e o código (`routes/api.php`, REST) como fonte. O que o código prova não muda: o código nunca teve GraphQL.
-- **Resíduo não corrigido.** O índice (`docs/adrs/README.md:68`, descartado D10) e o mapa (`docs/adrs/_mapa.md:65`) ainda trazem a frase mais curta, sem a ressalva dos commits da própria reconstrução. A frase vale para o **código**, e não vale como descrição do resultado da busca no histórico inteiro. Esses arquivos estão fora dos permitidos desta feature; fica registrado como ajuste pendente.
+- **Resíduo corrigido na F08.** O índice (`docs/adrs/README.md:68`, descartado D10) e o mapa (`docs/adrs/_mapa.md:65`) traziam a frase mais curta, sem a ressalva dos commits da própria reconstrução. A frase vale para o **código**, e não valia como descrição do resultado da busca no histórico inteiro. Os dois agora dizem "além dos commits desta própria reconstrução" e continuam dizendo que o código nunca teve GraphQL, como a ADR-007. A evidência da correção é o commit da F08 (`git log --oneline -- docs/adrs/README.md docs/adrs/_mapa.md`).
 
-### 3. "163 commits" no mapa está errado (pego no fechamento, não corrigido)
+### 3. "163 commits" no mapa está errado (pego no fechamento, corrigido na F08)
 
 - **O erro.** `docs/adrs/_mapa.md:24` diz "163 commits de 2019-04-01 (`c5c258b`) a 2025-11-18 (`989d7cc`), mais `c6caa5f` e `683762f` do desafio". Isso soma 165.
 - **A evidência.** `git rev-list --count 989d7cc` dá **161**, e `git rev-list --count 683762f` dá **163**. Ou seja, os 163 do briefing incluem os dois commits do desafio (`c6caa5f` e `683762f`), e o código original tem 161. Os seis autores conferem: `git shortlog -s -n 989d7cc` mostra 44, 37, 34, 21, 18 e 7 commits.
-- **A correção.** Nenhum documento de decisão (ADR, índice, HLD) usa esse número, só o mapa. Como `_mapa.md` está fora dos arquivos permitidos desta feature, não foi alterado. A contagem correta é a deste README: 161 commits originais, 163 contando os dois do desafio.
+- **A correção.** Nenhum documento de decisão (ADR, índice, HLD) usa esse número, só o mapa. Na F08, `docs/adrs/_mapa.md:24` passou a dizer 161 commits originais, mais 2 do desafio, 163 no total, e os números conferem com os dois `git rev-list --count` acima. A evidência da correção é o commit da F08 (`git log --oneline -- docs/adrs/_mapa.md`).
 
 ## O que ficou aberto
 
-- **`docs/adrs/_mapa.md` continua no repositório.** O pedido de remoção (`tools/cap remove arquivo=docs/adrs/_mapa.md`, delegado ao DANIELA) foi negado pela política do ambiente na ARQ-04. O arquivo não casa com o padrão `ADR-NNN-*.md` e por isso não é avaliado como ADR; ele permanece como registro do processo e, em caso de conflito, o índice prevalece.
+- **`docs/adrs/_mapa.md` continua no repositório.** O pedido de remoção (`tools/cap remove arquivo=docs/adrs/_mapa.md`, delegado à DANIELA) foi negado pela política do ambiente na ARQ-04. O arquivo não casa com o padrão `ADR-NNN-*.md` e por isso não é avaliado como ADR; ele permanece como registro do processo e, em caso de conflito, o índice prevalece.
 - **Needs Input.** Cada ADR lista o que não se sabe. Os maiores são o motivo e a data real da decisão de ir para a AWS (ADR-009), como o piloto de WhatsApp de julho e agosto rodou e por que o canal de e-mail saiu em `5b4aca3` (ADR-014), e a data exata da janela de migração para o schema único (ADR-013).
 - **Aplicação não executada.** Nada foi subido; o HLD e o C4 vêm da leitura do código e do `docker-compose.yml`. O S3 de produção que aparece no C2 vem de rastro (ADR-009 e ADR-010) e não é verificável no repositório.
 
