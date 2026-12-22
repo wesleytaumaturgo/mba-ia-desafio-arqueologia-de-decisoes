@@ -1,6 +1,6 @@
 # Índice das ADRs da Horalis
 
-Este índice reúne as 15 decisões arquiteturais reconstruídas a partir do código, do histórico do git e dos rastros (`docs/ARQUITETURA.md`, `docs/postmortems/2022-04-12-deploy-travado.md` e a pasta `contexto/`). Cada ADR cita os próprios hashes e caminhos; o que as fontes não respondem está marcado como Needs Input dentro da ADR.
+Este índice reúne as 14 decisões arquiteturais reconstruídas a partir do código, do histórico do git e dos rastros (`docs/ARQUITETURA.md`, `docs/postmortems/2022-04-12-deploy-travado.md` e a pasta `contexto/`). Cada ADR cita os próprios hashes e caminhos; o que as fontes não respondem está marcado como Needs Input dentro da ADR.
 
 ## Linha do tempo
 
@@ -22,11 +22,10 @@ A ordem é a da data da decisão. Quando duas ADRs têm a mesma data, vale a ord
 | 012 | [Criptografia de CPF e notas clínicas por campo, com hash do CPF para a busca](ADR-012-criptografia-de-cpf-e-notas-clinicas-por-campo-com-hash-para-busca.md) | Accepted | 2022-05-04 |
 | 013 | [Schema único com `tenant_id` e escopo global, no lugar de um schema por clínica](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md) | Accepted | 2022-05-20 |
 | 014 | [WhatsApp (Cloud API direta) como canal principal dos lembretes, com SMS de fallback e opt-in](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md) | Accepted | 2023-09-12 |
-| 015 | [Remoção do canal de e-mail dos lembretes](ADR-015-remocao-do-canal-de-email-dos-lembretes.md) | Accepted | 2023-12-05 |
 
 ## Relações entre as ADRs
 
-O grafo traz exatamente as relações declaradas nos metadados das ADRs, uma aresta por par. A seta de `supersedes`, `amends` e `depends on` sai da ADR que declara a relação e chega à ADR citada. A relação `relates to` é simétrica e aparece uma vez, com ponta de seta dos dois lados (`<-->`). As ADRs 001, 002, 003, 006, 009 e 012 só aparecem como destino de outras. A [ADR-015](ADR-015-remocao-do-canal-de-email-dos-lembretes.md) não tem relação declarada e aparece como nó sem aresta: a ligação dela com a [ADR-014](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md) é inferência, e nenhuma fonte a afirma. A ADR-010 depende da ADR-009 por `contexto/slack/arquitetura.md:123` ("eu crio o bucket com bloqueio de acesso público e criptografia, e uma role pra aplicação só com put/get nele"): o bucket e a role da aplicação são criados na AWS, a infraestrutura da migração. O que a fonte não diz, em `:113` a `:116`, é que o balanceador das duas instâncias veio da migração (ver Needs Input da [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md)); por isso essa ligação não é a base da relação.
+O grafo traz exatamente as relações declaradas nos metadados das ADRs, uma aresta por par. A seta de `supersedes`, `amends` e `depends on` sai da ADR que declara a relação e chega à ADR citada. A relação `relates to` é simétrica e aparece uma vez, com ponta de seta dos dois lados (`<-->`). As ADRs 001, 002, 003, 006, 009 e 012 só aparecem como destino de outras. A ADR-010 depende da ADR-009 por `contexto/slack/arquitetura.md:123` ("eu crio o bucket com bloqueio de acesso público e criptografia, e uma role pra aplicação só com put/get nele"): o bucket e a role da aplicação são criados na AWS, a infraestrutura da migração. O que a fonte não diz, em `:113` a `:116`, é que o balanceador das duas instâncias veio da migração (ver Needs Input da [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md)); por isso essa ligação não é a base da relação.
 
 ```mermaid
 flowchart LR
@@ -44,7 +43,6 @@ flowchart LR
     ADR007 -->|depends on| ADR001
     ADR008 -->|depends on| ADR002
     ADR010 -->|depends on| ADR009
-    ADR015
 ```
 
 Pares de metadados que sustentam o grafo (a ADR substituída ou emendada traz o par de volta):
@@ -82,6 +80,7 @@ Foram avaliados e não viram ADR em nenhum status. A régua é a dos 3 Es: **E**
 | D8 | Sentry para o registro de erros | Commits `2bc64ae` (2019-09-10) e `4e03756` (2024-09-24); caminho `config/sentry.php`; o postmortem de 2022 cita o Sentry no incidente | Não | Parcial | Sim | Ferramenta de observabilidade substituível, sem alternativa nem motivo nas fontes. Falha em Estrutural. Entra no HLD, na seção de observabilidade |
 | D9 | Anexos em disco local e sessão em arquivo (estado de 2019) | Commit `33e9bfb` (2019-06-07); `docs/ARQUITETURA.md` (seções de anexos e de autenticação); Slack #arquitetura 2021-08-10 | Não | Não | Não | Era o padrão do framework: nenhuma alternativa nem motivo foi registrado, e a configuração foi trocada em 2021. Vira contexto da [ADR-010](ADR-010-anexos-no-s3-com-url-pre-assinada.md) e da [ADR-011](ADR-011-sessoes-no-redis.md), não ADR própria |
 | D10 | GraphQL e microsserviço de agenda (os "próximos passos" de 2019) | Commit `fd9a487` (2019-06-14); `docs/ARQUITETURA.md`. Uma busca por "graphql" na história só encontra o commit do documento, além dos commits desta própria reconstrução, que citam o termo nos documentos | Sim, se tivesse acontecido | Não | Não | É intenção, não decisão: o único registro é o documento de 2019 e o código nunca teve GraphQL. A API real é REST ([ADR-007](ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md)). A divergência está anotada na ADR-007 |
+| D11 | Remoção do canal de e-mail dos lembretes | Commits `16d93d2` (2023-09-12) e `5b4aca3` (2023-12-05); caminho `app/Lembretes/Canais/EmailCanal.php` (só na história) | Não | Sim | Sim | Código sem uso desde `16d93d2`; `5b4aca3` só apaga `EmailCanal.php`. A cadeia `whatsapp`, `sms` já não montava o e-mail, e apagar o arquivo não muda o comportamento. Falha em Estrutural. O porquê de o e-mail sair da cadeia fica como Needs Input na [ADR-014](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md) |
 | D12 | Funcionalidades de produto: teleconsulta, lista de espera, relatório de faltas, convênio e feriados | Commits `e28ebbc` (2020-03-24), `7af58ab` (2023-08-08), `da7e7f6` (2024-02-06), `bc6e413` (2022-04-11) e `20ed8e7` (2019-10-16); caminhos `app/Models/ListaEspera.php`, `app/Console/Commands/RelatorioFaltas.php` e `config/feriados.php` | Não | Sim | Sim | Funcionalidade de produto, não arquitetura. Falha em Estrutural |
 | D13 | Manutenção de imagens e do ambiente de desenvolvimento (Postgres 13, 15 e 16, Redis 7, remoção do mailhog, tags fixas, entrypoint) | Commits `ea99585` (2022-01-18), `3962b4f` (2023-04-11), `c83bd4a` (2024-05-14), `9ca4b39` (2024-06-11), `eff7ee9` (2025-03-11), `23ac85a` (2025-07-08) e `989d7cc` (2025-11-18); caminhos `docker-compose.yml` e `docker/entrypoint.sh`; Slack #arquitetura 2025-03-11 | Não | Sim | Não | Troca de versão e de ferramenta de desenvolvimento. Falha em Estrutural e em Estável. O estado atual vai para o HLD |
 | D14 | Health check e scheduler em contêiner próprio | Commits `d93c79b` (2021-06-15) e `3f8c39d` (2021-06-22); caminhos `docker-compose.yml`, `routes/web.php` e `tests/Feature/HealthTest.php`; sem rastro além dos commits | Não | Parcial | Sim | Detalhe de operação, sem rastro do porquê. A ligação com a [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md) é inferência: nenhuma fonte liga os dois commits à AWS (a ADR-009 os lista como evidência marcada como inferência). Falha em Estrutural |

@@ -1,7 +1,7 @@
 @startuml horalis-c3
 !include <C4/C4_Component>
 
-title C3 - Componentes do contêiner app (Laravel 10, código até 989d7cc)
+title C3 - Componentes da aplicação na imagem horalis-app (Laravel 10, código até 989d7cc)
 
 LAYOUT_WITH_LEGEND()
 
@@ -12,12 +12,12 @@ Container(scheduler, "scheduler", "php artisan schedule:work", "Dispara lembrete
 Container(worker, "worker", "php artisan queue:work", "Executa o job de lembrete (mesma imagem do app)")
 ContainerDb(postgres, "postgres", "PostgreSQL 16", "Schema único com tenant_id")
 ContainerDb(redis, "redis", "Redis 7", "Sessão, cache e fila")
-ContainerDb(s3, "s3", "S3 (s3mock no desenvolvimento)", "Bucket horalis-anexos")
+ContainerDb_Ext(s3, "s3", "S3 (no desenvolvimento, o s3mock 4.7.0 do compose)", "Externo à Horalis; bucket horalis-anexos")
 System_Ext(whatsapp, "WhatsApp Cloud API", "Canal principal dos lembretes")
 System_Ext(twilio, "Twilio", "SMS de reserva")
 System_Ext(sentry, "Sentry", "Captura de exceções")
 
-Container_Boundary(app, "app: monólito Laravel 10 em app/") {
+Container_Boundary(app, "Código da imagem horalis-app (app/), executado por app, worker e scheduler") {
     Component(painel, "Painel web", "Controllers e views Blade em app/Http/Controllers e resources/views", "Agenda, agendamentos, pacientes, profissionais, lista de espera, login por sessão")
     Component(api, "API v1", "Controllers em app/Http/Controllers/Api/V1 e AgendamentoResource", "POST /auth/token, GET /horarios, GET e POST /agendamentos, DELETE /agendamentos/{id}")
     Component(tenancy, "Multitenância", "app/Tenancy e IdentificarTenant", "TenantContext, TenantScope e BelongsToTenant: descobre a clínica e filtra por tenant_id")
@@ -25,7 +25,7 @@ Container_Boundary(app, "app: monólito Laravel 10 em app/") {
     Component(anexos, "Anexos", "app/Anexos/ArmazenamentoAnexos.php", "Grava no S3 e gera URL pré-assinada de 10 minutos")
     Component(cripto, "Criptografia", "app/Criptografia/HashCpf.php e casts encrypted", "CPF e notas clínicas cifrados; HMAC-SHA256 do CPF para busca")
     Component(eventos, "Eventos", "app/Events e app/Listeners", "AgendamentoStatusAlterado, RegistrarMudancaDeStatus e AvisarListaEspera")
-    Component(modelos, "Modelos", "Eloquent em app/Models", "Agendamento, Paciente, Profissional, Servico, Anexo, ListaEspera, Bloqueio, Tenant, User")
+    Component(modelos, "Modelos", "Eloquent em app/Models", "Agendamento, Paciente, Profissional, Servico, Disponibilidade, Anexo, ListaEspera, Bloqueio, Tenant, User")
     Component(comando, "Lembretes: comando", "app/Console/Commands/EnfileirarLembretes.php", "Seleciona agendamentos das próximas 24 h no fuso da clínica e despacha o job com Cache::add")
     Component(job, "Lembretes: job", "app/Jobs/EnviarLembreteAgendamento.php", "Relê o agendamento, envia pelo CanalLembrete e grava lembrete_enviado_em; 3 tentativas")
     Component(canais, "Lembretes: canais", "app/Lembretes (CanalLembrete, FabricaDeCanais, CanalComFallback, WhatsAppCloud, SmsTwilio, LogCanal)", "Interface CanalLembrete e fallback entre WhatsApp e SMS")

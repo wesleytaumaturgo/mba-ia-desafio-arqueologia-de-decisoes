@@ -95,7 +95,7 @@ Decisões vigentes: [ADR-004](adrs/ADR-004-fila-redis-e-worker-dedicado-para-lem
 ### API do app (token)
 
 1. `POST /api/v1/auth/token` recebe e-mail, senha, slug da clínica e nome do dispositivo. Com a clínica encontrada, o contexto é definido e o paciente é buscado por e-mail naquela clínica. Credencial inválida devolve 422; sucesso devolve 201 com token Bearer (`app/Http/Controllers/Api/V1/AuthController.php`).
-2. As demais rotas do grupo `api` passam por `ThrottleRequests:api` (60 por minuto, por usuário ou IP: `app/Providers/RouteServiceProvider.php`), `auth:sanctum` e `tenant`.
+2. Todas as rotas do grupo `api` passam por `ThrottleRequests:api`; as demais, além disso, por `auth:sanctum` e `tenant`. O limite é de 60 por minuto, por usuário ou IP (`app/Providers/RouteServiceProvider.php`).
 3. Para criar agendamento, o controller abre uma transação, bloqueia a linha do profissional (`lockForUpdate`), checa conflito e horário livre e só então grava. Conflito devolve 409; horário fora da agenda, 422 (`app/Http/Controllers/Api/V1/AgendamentoController.php`).
 4. Cancelar (`DELETE`) chama `alterarStatus`, que dispara `AgendamentoStatusAlterado`; o `AvisarListaEspera` reage a cancelamentos.
 
@@ -231,4 +231,3 @@ Estas ADRs descrevem decisões que continuam valendo no HEAD. As ADRs 002 e 003 
 | [ADR-012](adrs/ADR-012-criptografia-de-cpf-e-notas-clinicas-por-campo-com-hash-para-busca.md) | Criptografia de CPF e notas por campo, com hash para busca | 5, 8 |
 | [ADR-013](adrs/ADR-013-schema-unico-com-tenant-id-e-escopo-global.md) | Schema único com `tenant_id` e escopo global | 2, 4, 8 |
 | [ADR-014](adrs/ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md) | WhatsApp como canal principal, SMS de fallback e opt-in | 3, 6 |
-| [ADR-015](adrs/ADR-015-remocao-do-canal-de-email-dos-lembretes.md) | Remoção do canal de e-mail dos lembretes (só WhatsApp e SMS no HEAD) | 3, 6 |

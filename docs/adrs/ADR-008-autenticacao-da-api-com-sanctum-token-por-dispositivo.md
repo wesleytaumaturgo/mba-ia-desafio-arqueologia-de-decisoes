@@ -31,9 +31,9 @@ No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `ro
 
 ### Positivas
 
-- Revogar um token é apagar a linha no banco (motivo dado por Rafael); a clínica pode bloquear um paciente, o caso levantado por Juliana.
+- Revogar um token é apagar a linha no banco (Rafael). Juliana levantou o caso da clínica que bloqueia um paciente; no HEAD não há rota nem tela que faça essa revogação.
 - Uma dependência de terceiro a menos (Beatriz).
-- O Sanctum segue no HEAD. A tabela de tokens ganhou expiração em 2023, no commit `40d1dc9` (2023-07-11, "chore: upgrade para laravel 10 e php 8.2"), com a migration `database/migrations/2023_07_11_140500_add_expires_at_to_personal_access_tokens_table.php`. A fonte não registra o motivo da expiração.
+- O Sanctum segue no HEAD. `40d1dc9` acrescentou a coluna `expires_at`, anulável, no upgrade para o Laravel 10; nenhum código a preenche e `sanctum.expiration` é `null`, então os tokens não expiram no HEAD. A migration é `database/migrations/2023_07_11_140500_add_expires_at_to_personal_access_tokens_table.php`, de 2023-07-11.
 
 ### Negativas
 
@@ -51,5 +51,5 @@ No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `ro
 
 ## Needs Input
 
-- Não há registro do porquê de os tokens não terem expiração antes de 2023 nem da política de expiração desse período.
-- O motivo de a expiração (`expires_at`) ter entrado em 2023 não consta de nenhuma fonte.
+- Por que os tokens não têm validade. Nenhuma fonte registra o motivo nem uma política de expiração.
+- Por que a coluna `expires_at` entrou em 2023 sem código que a preencha. Nenhuma fonte diz.
