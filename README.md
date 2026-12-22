@@ -41,7 +41,7 @@ Limites do que se sabe aqui: o repositório não guarda a conversa completa de c
 
 ## Ordem da investigação
 
-A ordem é a do trabalho, um commit por etapa, todos por cima da base, sem rebase, squash nem amend. Cada etapa é identificada pelo hash do commit (`git log --oneline -- <arquivo>` mostra o assunto):
+A ordem é a do trabalho, um commit por etapa, todos por cima da base, sem rebase, squash nem amend. Cada etapa é identificada pelo hash do commit (`git log --oneline -- <arquivo>` mostra o assunto); só a última etapa fica sem hash, porque um commit não cita o próprio hash:
 
 1. **Inventário das fontes e mapa de candidatos, `7709e60`.** Leitura nesta ordem: `contexto/LEIA-ME.md` (diz o que se perdeu), `docs/ARQUITETURA.md` (2019), `docs/postmortems/2022-04-12-deploy-travado.md`, as duas atas, o e-mail da DPO, os dois canais do Slack, o `git log` completo e o código no HEAD. Saída: [`docs/adrs/_mapa.md`](docs/adrs/_mapa.md), com cada candidato, a janela (primeiro registro até o último commit que implementa) e a triagem pelos 3 Es.
 2. **ADRs de 2019 a 2021, `c3bcf76`**: ADR-001 a ADR-011.
@@ -59,7 +59,8 @@ Com as entregas no lugar, vieram as rodadas de correção. Elas nasceram de revi
 11. **HLD e C4 com o HEAD certo e caminhos completos, e o README com o erro achado pela auditoria, `951a783`.**
 12. **Achados da 2ª auditoria independente de QA, `cf3a155`.** A auditoria reteve a rodada anterior por defeito no C2 visto nos PNG e releu as ADRs contra as fontes. Entraram a ADR-015 (a remoção do e-mail, que o índice tinha descartado como D11 e que aquela auditoria deu como aprovada na régua dos 3 Es; revertida depois, na etapa 14), as relações 007→001, 008→002 e 010→009, a marcação de inferência na ADR-009, a correção do caminho das migrations na ADR-012, o dispositivo do `AuthController` na ADR-008 e o escape do Creole no C2. Os erros 5 e 6 abaixo são desta rodada.
 13. **README e mapa só com o que o desafio pede, `5738eab`.** Tirou deste README e do `_mapa.md` o que dizia respeito às ferramentas internas de quem conduziu, deixando só o que o enunciado pede.
-14. **Reversão da ADR-015 e correções de uma auditoria posterior.** A auditoria mostrou que a ADR-015 registrava como decisão a limpeza de código sem uso: desde `16d93d2` (2023-09-12) a cadeia de canais não monta o e-mail, e `5b4aca3` só apaga o arquivo, sem mudar o comportamento. A remoção voltou aos descartados (D11). A mesma rodada corrigiu a expiração dos tokens e a revogação na ADR-008, os níveis 2 e 3 do C4 e trechos do HLD.
+14. **Reversão da ADR-015 e correções de uma auditoria posterior, `42d8728`.** A auditoria mostrou que a ADR-015 registrava como decisão a limpeza de código sem uso: desde `16d93d2` (2023-09-12) a cadeia de canais não monta o e-mail, e `5b4aca3` só apaga o arquivo, sem mudar o comportamento. A remoção voltou aos descartados (D11). A mesma rodada corrigiu a expiração dos tokens e a revogação na ADR-008, os níveis 2 e 3 do C4 e trechos do HLD.
+15. **Correções de mais uma auditoria contra as fontes.** Ajustou a duração do experimento do Meilisearch no índice e no mapa, a leitura de `LEMBRETES_CANAL` na ADR-005, a história do canal de e-mail na ADR-014, a repetição possível do lembrete no HLD (risco R13), o protocolo e o download do anexo no C4 e no desenho do HLD, e trechos deste README e do mapa.
 
 Duas escolhas de método:
 
@@ -107,7 +108,7 @@ Cada item traz a evidência (o comando e a saída que mostraram o erro), a corre
 ### 3. "163 commits" no mapa está errado (corrigido em `5cb2f1c`)
 
 - **O erro.** `docs/adrs/_mapa.md:24` dizia "163 commits de 2019-04-01 (`c5c258b`) a 2025-11-18 (`989d7cc`), mais `c6caa5f` e `683762f` do desafio". Isso soma 165.
-- **A evidência.** `git rev-list --count 989d7cc` dá **161**, e `git rev-list --count 683762f` dá **163**. Ou seja, os 163 do enunciado incluem os dois commits do desafio (`c6caa5f` e `683762f`), e o código original tem 161. Os seis autores conferem: `git shortlog -s -n 989d7cc` mostra 44, 37, 34, 21, 18 e 7 commits.
+- **A evidência.** `git rev-list --count 989d7cc` dá **161**, e `git rev-list --count 683762f` dá **163**. Ou seja, os 163 commits contados até `683762f` incluem os dois do desafio (`c6caa5f` e `683762f`), e o código original tem 161. Os seis autores conferem: `git shortlog -s -n 989d7cc` mostra 44, 37, 34, 21, 18 e 7 commits.
 - **A correção.** Nenhum documento de decisão (ADR, índice, HLD) usa esse número, só o mapa. Em `5cb2f1c`, `docs/adrs/_mapa.md:24` passou a dizer 161 commits originais, mais 2 do desafio, 163 no total, e os números conferem com os dois `git rev-list --count` acima.
 
 ### 4. Relações entre ADRs que as fontes sustentam e faltavam (achado por auditoria independente de QA, corrigido em `9b1147d`)
@@ -138,7 +139,7 @@ Cada item traz a evidência (o comando e a saída que mostraram o erro), a corre
 ## O que ficou aberto
 
 - **`docs/adrs/_mapa.md` é registro de trabalho.** Ele fica no repositório como inventário e triagem que sustentaram as ADRs; em caso de conflito, o índice (`docs/adrs/README.md`) prevalece. Ele não é avaliado como ADR.
-- **Needs Input.** Cada ADR lista o que não se sabe. Os maiores são o motivo e a data real da decisão de ir para a AWS (ADR-009), como o piloto de WhatsApp de julho e agosto rodou (ADR-014), por que o e-mail saiu da cadeia de canais em `16d93d2` (ADR-014) e a data exata da janela de migração para o schema único (ADR-013).
+- **Needs Input.** Cada ADR lista o que não se sabe. Os maiores são o motivo e a data real da decisão de ir para a AWS (ADR-009), como o piloto de WhatsApp de julho e agosto rodou (ADR-014), a data exata da janela de migração para o schema único (ADR-013) e parte da história do canal de e-mail (ADR-014). O e-mail deixou de ser o canal padrão em `ecca671` (2020-03-16), pela decisão da ADR-005. Em `16d93d2` a opção `LEMBRETES_CANAL=email` acabou e a cadeia nasceu só com `whatsapp` e `sms`. Falta saber por que o e-mail não entrou como fallback e por que o arquivo foi apagado em `5b4aca3`.
 - **Aplicação não executada.** Nada foi subido; o HLD e o C4 vêm da leitura do código e do `docker-compose.yml`. O S3 de produção que aparece no C2 vem de rastro (ADR-009 e ADR-010) e não é verificável no repositório.
 
 ## Mapa de leitura da entrega

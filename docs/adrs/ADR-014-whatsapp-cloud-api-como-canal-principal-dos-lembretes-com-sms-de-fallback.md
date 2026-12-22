@@ -63,5 +63,5 @@ No HEAD, `config/lembretes.php` tem `'canais' => ['whatsapp', 'sms']`, e `Fabric
 
 - Como o piloto de julho e agosto rodou: quais clínicas, com que código, e quando foi decidido fazê-lo. A decisão de pilotar é anterior ao anúncio, e nenhuma fonte a registra.
 - Quais BSPs foram comparados e quais preços. Juliana diz só "olhamos dois BSPs".
-- Por que o e-mail saiu da cadeia de canais. Desde `16d93d2` (2023-09-12) a cadeia não monta o e-mail; `5b4aca3` (2023-12-05, "chore: remove canal de e-mail dos lembretes") só apagou o arquivo sem uso, `app/Lembretes/Canais/EmailCanal.php` (existe só na história da main). O anúncio de 2023-09-12 não menciona o e-mail e nenhuma fonte dá o motivo.
+- O e-mail nunca esteve na cadeia de canais. O e-mail deixou de ser o canal padrão em `ecca671` (2020-03-16), pela decisão da ADR-005. Em `16d93d2` a opção `LEMBRETES_CANAL=email` acabou e a cadeia nasceu só com `whatsapp` e `sms`. Falta saber por que o e-mail não entrou como fallback e por que o arquivo foi apagado em `5b4aca3`. Esse commit (2023-12-05, "chore: remove canal de e-mail dos lembretes") só apagou o arquivo sem uso, `app/Lembretes/Canais/EmailCanal.php` (existe só na história da main). O anúncio de 2023-09-12 não menciona o e-mail e nenhuma fonte dá o motivo.
 - Se o aceite do WhatsApp entrou no app do paciente na "próxima versão". O app não está no repositório.

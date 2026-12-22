@@ -23,13 +23,14 @@ System_Boundary(horalis, "Horalis (docker-compose.yml)") {
 
 ContainerDb_Ext(s3, "s3", "adobe/s3mock 4.7.0, porta 9090 no host", "Armazenamento S3 dos anexos, externo à Horalis. No desenvolvimento, o s3mock 4.7.0 do compose faz o papel do S3 e cria o bucket horalis-anexos (em produção, S3 da AWS, por rastro)")
 
-Rel(recepcao, nginx, "Acessa o painel", "HTTP, porta 8080 (HTTPS no ambiente real), sessão por cookie")
-Rel(app_paciente, nginx, "Chama a API", "HTTP, JSON em /api/v1, token Bearer do Sanctum")
+Rel(recepcao, nginx, "Acessa o painel", "HTTP, porta 8080 no compose; protocolo de produção não consta das fontes; sessão por cookie")
+Rel(app_paciente, nginx, "Chama a API", "HTTP, porta 8080 no compose; protocolo de produção não consta das fontes; JSON em /api/v1, token Bearer do Sanctum")
 Rel(nginx, app, "Repassa as requisições PHP", "FastCGI, app:9000")
 
 Rel(app, postgres, "Lê e grava os dados da clínica", "SQL, driver pgsql do PDO, porta 5432")
 Rel(app, redis, "Guarda sessão e cache", "protocolo Redis, porta 6379")
 Rel(app, s3, "Grava anexos e gera URL pré-assinada de 10 minutos", "HTTP, API S3, bucket horalis-anexos, porta 9090")
+Rel(recepcao, s3, "Baixa o anexo pela URL pré-assinada", "HTTP, GET com URL assinada, porta 9090 no compose")
 Rel(app, sentry, "Reporta exceções não tratadas", "HTTPS, SDK sentry-laravel")
 
 Rel(scheduler, postgres, "Seleciona agendamentos a lembrar", "SQL, driver pgsql do PDO, porta 5432")

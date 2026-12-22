@@ -34,6 +34,7 @@ Container_Boundary(app, "Código da imagem horalis-app (app/), executado por app
 }
 
 Rel(recepcao, nginx, "Acessa o painel", "HTTP, sessão por cookie")
+Rel(recepcao, s3, "Baixa o anexo pela URL pré-assinada", "HTTP, GET com URL assinada")
 Rel(app_paciente, nginx, "Chama a API", "HTTP, JSON, token Bearer")
 Rel(nginx, painel, "Repassa a requisição", "FastCGI, app:9000")
 Rel(nginx, api, "Repassa a requisição", "FastCGI, app:9000")

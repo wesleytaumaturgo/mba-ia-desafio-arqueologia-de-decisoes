@@ -24,8 +24,8 @@ Em 2020-03-10, Helena Duarte relatou que, depois de conversar com seis clínicas
 
 Implementação:
 
-- `8aad430` (2020-03-12, "canal de sms (twilio)"): cria `app/Lembretes/Canais/SmsTwilio.php` e `config/lembretes.php`.
-- `ecca671` (2020-03-16, "config dos lembretes no env"): a escolha do canal passa a vir do `.env`.
+- `8aad430` (2020-03-12, "canal de sms (twilio)"): cria `app/Lembretes/Canais/SmsTwilio.php` e `config/lembretes.php`, que já lê o canal de `LEMBRETES_CANAL`, com padrão `email`.
+- `ecca671` (2020-03-16, "config dos lembretes no env"): o padrão de `LEMBRETES_CANAL` passa de `email` para `sms`, e `LEMBRETES_CANAL` e `TWILIO_*` entram no `.env.example`.
 - Em 2020-03-11 a conta do Twilio foi criada, com as credenciais no `.env` de produção, entregues pelo cofre de senhas (Slack, 14:10). Em 2020-03-16: "SMS em produção nas 3 parceiras primeiro. o resto na semana que vem se não aparecer problema" (11:45).
 
 ## Consequências

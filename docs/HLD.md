@@ -27,7 +27,9 @@ Objetivos técnicos que o código sustenta hoje:
  navegador (recepção) ─┐                       ┌─> PostgreSQL 16  (dados)
                        ├─> nginx ─> PHP-FPM ───┼─> Redis 7        (sessão, cache, fila)
  app do paciente ──────┘   (app)               └─> S3             (anexos)
-                                  
+                                                   ▲
+ navegador (recepção) ─ GET pela URL pré-assinada ─┘
+
  scheduler (schedule:work) ─ a cada 10 min ─> enfileira ─> Redis ─> worker (queue:work) ─> WhatsApp / SMS
 ```
 
@@ -170,7 +172,7 @@ Regras de dado visíveis no código:
 O que o código permite:
 
 - **Aplicação sem estado local.** Sessão e cache no Redis (`.env.example`: `SESSION_DRIVER=redis`, `CACHE_DRIVER=redis`; [ADR-011](adrs/ADR-011-sessoes-no-redis.md)) e anexos no S3, então mais instâncias do contêiner `app` atrás do proxy funcionam. É o que o rastro da [ADR-009](adrs/ADR-009-migracao-da-vps-para-a-aws.md) descreve para a produção: duas instâncias atrás de um balanceador, com banco e Redis gerenciados (rastro, não verificável no repositório).
-- **Worker horizontal.** `queue:work` pode ter mais de uma réplica; o job é idempotente na prática, porque confere `lembrete_enviado_em` antes de enviar, e o despacho usa `Cache::add` para não enfileirar duas vezes.
+- **Worker horizontal.** `queue:work` pode ter mais de uma réplica, e o despacho usa `Cache::add` para não enfileirar duas vezes. O job confere `lembrete_enviado_em` antes de enviar, mas só grava o campo depois do envio; uma falha entre as duas etapas pode repetir o lembrete, como em 2024-03-12 (`contexto/slack/arquitetura.md:160-165`), e o ajuste de `83763e2` só reduz esse risco (R13).
 - **Um só scheduler.** O `scheduler` é um processo único; `withoutOverlapping()` evita execuções sobrepostas do comando.
 - **Isolamento por linha.** Todos os tenants dividem tabelas e índices; as tabelas da clínica têm índice em `tenant_id`.
 
@@ -212,6 +214,7 @@ Problemas e riscos vistos no código do HEAD. Cada item diz onde está a evidên
 | R10 | Sem infraestrutura como código nem configuração de produção no repositório. O que se sabe da produção (banco e Redis gerenciados, duas instâncias, balanceador, worker) vem de mensagens e do postmortem de 2022, e o `docs/ARQUITETURA.md` (2019) descreve uma hospedagem que já mudou | [ADR-009](adrs/ADR-009-migracao-da-vps-para-a-aws.md), `docs/ARQUITETURA.md` | Produção não reproduzível nem auditável a partir do repositório |
 | R11 | A lista de espera só registra o aviso em log e marca `avisado_em`: nenhum canal de lembrete é usado para avisar o paciente de que o horário abriu | `app/Listeners/AvisarListaEspera.php` | Funcionalidade que parece completa e não notifica ninguém |
 | R12 | A busca de pacientes por nome usa `ilike '%termo%'` sem índice adequado; com muitos pacientes por clínica a consulta vira varredura | `app/Http/Controllers/PacienteController.php` | Lentidão em clínicas grandes |
+| R13 | Lembrete repetido: o job envia e só depois grava `lembrete_enviado_em`. Se a execução falhar entre as duas etapas, a nova tentativa envia de novo. Aconteceu em 2024-03-12, com o worker matando o job antes do fim; o ajuste de `83763e2` só reduz o risco | `app/Jobs/EnviarLembreteAgendamento.php`, `contexto/slack/arquitetura.md:160-165` (Slack, 2024-03-12) | Paciente recebe o mesmo lembrete mais de uma vez, e a mensagem repetida pode ser cobrada pelo provedor |
 
 ## ADRs vigentes
 
