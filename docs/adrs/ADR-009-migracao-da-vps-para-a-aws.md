@@ -60,4 +60,4 @@ Evidências no código, da época da migração:
 - **Quando a decisão foi tomada.** Só existe o aviso de conclusão (2021-06-07), sem a conversa anterior. Ficaram de fora do export as calls e DMs (`contexto/LEIA-ME.md`).
 - **Custo.** Nenhuma fonte traz o custo da VPS ou da AWS.
 - Se a migração tinha a meta de rodar várias instâncias, e se a quebra de 2021-08-10 decorre dela: as fontes só registram a segunda instância e os dois sintomas em 2021-08-10.
-- Se o balanceador já existia na data da migração: a mensagem de 2021-08-10 fala em "a segunda instância atrás do balanceador", o que sugere um balanceador anterior, mas a conclusão de 2021-06-07 não o menciona.
+- Se o balanceador já existia na data da migração: a mensagem de 2021-08-10 fala em "a segunda instância da aplicação atrás do balanceador", o que sugere um balanceador anterior, mas a conclusão de 2021-06-07 não o menciona.

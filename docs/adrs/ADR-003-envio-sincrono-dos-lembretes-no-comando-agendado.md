@@ -15,7 +15,7 @@ Nenhuma alternativa foi registrada em 2019. As fontes mostram só a forma escolh
 
 ## Decisão
 
-Um comando, `lembretes:enviar`, agendado a cada 10 minutos no `app/Console/Kernel.php`, passa por todas as clínicas, pega quem tem atendimento nas próximas 24 horas e envia o e-mail de forma síncrona, uma conexão SMTP por e-mail, gravando `lembrete_enviado_em` (Slack #arquitetura, 2019-06-03 15:40; `docs/ARQUITETURA.md`, seção Lembretes). O cron do servidor chama o `schedule:run` a cada minuto.
+Um comando, `lembretes:enviar`, agendado a cada 10 minutos no `app/Console/Kernel.php`, passa por todas as clínicas, pega quem tem atendimento nas próximas 24 horas e envia o e-mail de forma síncrona, com "uma conexão smtp por e-mail" (Slack #arquitetura, 2020-02-11 09:22, Juliana Prado), gravando `lembrete_enviado_em` (Slack #arquitetura, 2019-06-03 15:40; `docs/ARQUITETURA.md`, seção Lembretes). O cron do servidor chama o `schedule:run` a cada minuto.
 
 A decisão de manter o envio síncrono aparece na resposta de Rafael Lima: "por enquanto síncrono mesmo, são 3 clínicas" (Slack #arquitetura, 2019-06-03 15:42). Foi implementada em `2187466` (2019-06-04, "lembrete de consulta por email"), que criou `app/Console/Commands/EnviarLembretes.php` e `app/Mail/LembreteConsulta.php`.
 

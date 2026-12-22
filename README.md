@@ -1,6 +1,6 @@
 # Arqueologia de Decisões da Horalis: como a IA foi conduzida
 
-Este repositório é a entrega do desafio "Arqueologia de Decisões": reconstruir, a partir do código, do histórico do git e de rastros incompletos, as decisões arquiteturais da Horalis (SaaS de agendamento para clínicas, monólito PHP 8.2 com Laravel 10, no ar de 2019 a 2025) e o retrato da arquitetura de hoje, sem inventar nada.
+Este repositório é a entrega do desafio "Arqueologia de Decisões": reconstruir, a partir do código, do histórico do git e de rastros incompletos, as decisões arquiteturais da Horalis (SaaS de agendamento para clínicas, monólito PHP 8.2 com Laravel 10, no ar desde 2019, com histórico até 2025) e o retrato da arquitetura de hoje, sem inventar nada.
 
 O enunciado original continua disponível no histórico, no commit `683762f`: `git show 683762f:README.md`.
 
@@ -12,7 +12,7 @@ O histórico do git prova o que mudou e quando, mas não diz por quê. Os rastro
 
 - todo hash citado foi conferido com `git cat-file -e` antes de entrar no texto, e todo caminho com `git ls-files` (HEAD) ou `git log --all -- <caminho>` (história);
 - o que nenhuma fonte responde fica como **Needs Input**, dizendo o que falta saber (por exemplo, o motivo da ida da VPS para a AWS não existe em fonte nenhuma, e a [ADR-009](docs/adrs/ADR-009-migracao-da-vps-para-a-aws.md) diz isso em vez de inventar um);
-- onde as fontes divergem, a ADR registra a divergência e diz qual fonte adotou e por quê (a [ADR-013](docs/adrs/ADR-013-schema-unico-com-tenant-id-e-escopo-global.md) faz isso com o motivo da unificação do banco: a ata e o postmortem de 2022 dizem que foi o deploy; um Slack de 2023 diz que foi economia no RDS);
+- onde as fontes divergem, a ADR registra a divergência e diz qual fonte adotou e por quê (a [ADR-013](docs/adrs/ADR-013-schema-unico-com-tenant-id-e-escopo-global.md) faz isso com o motivo da unificação do banco: a ata de 2022 diz que foi o deploy; um Slack de 2023 diz que foi economia no RDS. Só a ata diz que a economia não foi o motivo e lista os participantes; o postmortem de 2022, anterior à decisão, mostra o problema do deploy e nada diz de economia);
 - riscos e problemas vistos no sistema vão só para o HLD, nunca para as ADRs, e uma ADR nunca traz decisão nova nem opinião sobre as antigas.
 
 ## Ferramentas de IA e o papel de cada uma
@@ -60,7 +60,8 @@ Com as entregas no lugar, vieram as rodadas de correção. Elas nasceram de revi
 12. **Achados da 2ª auditoria independente de QA, `cf3a155`.** A auditoria reteve a rodada anterior por defeito no C2 visto nos PNG e releu as ADRs contra as fontes. Entraram a ADR-015 (a remoção do e-mail, que o índice tinha descartado como D11 e que aquela auditoria deu como aprovada na régua dos 3 Es; revertida depois, na etapa 14), as relações 007→001, 008→002 e 010→009, a marcação de inferência na ADR-009, a correção do caminho das migrations na ADR-012, o dispositivo do `AuthController` na ADR-008 e o escape do Creole no C2. Os erros 5 e 6 abaixo são desta rodada.
 13. **README e mapa só com o que o desafio pede, `5738eab`.** Tirou deste README e do `_mapa.md` o que dizia respeito às ferramentas internas de quem conduziu, deixando só o que o enunciado pede.
 14. **Reversão da ADR-015 e correções de uma auditoria posterior, `42d8728`.** A auditoria mostrou que a ADR-015 registrava como decisão a limpeza de código sem uso: desde `16d93d2` (2023-09-12) a cadeia de canais não monta o e-mail, e `5b4aca3` só apaga o arquivo, sem mudar o comportamento. A remoção voltou aos descartados (D11). A mesma rodada corrigiu a expiração dos tokens e a revogação na ADR-008, os níveis 2 e 3 do C4 e trechos do HLD.
-15. **Correções de mais uma auditoria contra as fontes.** Ajustou a duração do experimento do Meilisearch no índice e no mapa, a leitura de `LEMBRETES_CANAL` na ADR-005, a história do canal de e-mail na ADR-014, a repetição possível do lembrete no HLD (risco R13), o protocolo e o download do anexo no C4 e no desenho do HLD, e trechos deste README e do mapa.
+15. **Correções de mais uma auditoria contra as fontes, `4941e5d`.** Ajustou a duração do experimento do Meilisearch no índice e no mapa, a leitura de `LEMBRETES_CANAL` na ADR-005, a história do canal de e-mail na ADR-014, a repetição possível do lembrete no HLD (risco R13), o protocolo e o download do anexo no C4 e no desenho do HLD, e trechos deste README e do mapa.
+16. **Correções da auditoria seguinte.** Ajustou no HLD a cifra da sessão, a fila de lembretes, os logs e os riscos (com o R14, do papel do usuário); no C4 nível 3, as relações dos componentes; nas ADRs, no índice e no mapa, citações literais, atribuição de fontes e relações; e trechos deste README.
 
 Duas escolhas de método:
 
@@ -101,7 +102,7 @@ Cada item traz a evidência (o comando e a saída que mostraram o erro), a corre
 
 ### 2. "Só o commit do documento fala de GraphQL" ficou falso depois dos nossos próprios commits (corrigido em `5cb2f1c`)
 
-- **O erro.** O mapa registrou, em `docs/adrs/_mapa.md:65`, que `git log -S graphql` só encontra `fd9a487` (2019-06-14, o commit do `docs/ARQUITETURA.md`), e com isso sustentou que o GraphQL de 2019 foi só intenção. A afirmação era verdadeira quando foi escrita. Depois, os próprios documentos da reconstrução passaram a conter a palavra.
+- **O erro.** O mapa registrou, em `docs/adrs/_mapa.md:65`, que a busca por "graphql" só encontra `fd9a487` (2019-06-14, o commit do `docs/ARQUITETURA.md`), e com isso sustentou que o GraphQL de 2019 foi só intenção. O mapa trazia o comando sem `-i` (`git log -S graphql`), que não acha `fd9a487`, porque o documento diz GraphQL; o comando é `git log -i -S graphql`. Quanto aos commits, a afirmação era verdadeira quando foi escrita. Depois, os próprios documentos da reconstrução passaram a conter a palavra.
 - **A evidência.** Rodando de novo `git log --all -i -G graphql --format="%h %ad %s" --date=short`, saíam quatro commits quando o erro foi achado: `fd9a487` (2019-06-14, o documento original) e os três da reconstrução que mencionavam o termo, `7709e60`, `c3bcf76` e `0c41d16`. O número não é estável: cada commit novo da reconstrução que cita o termo entra na lista, e por isso os documentos dizem "além dos commits desta reconstrução", sem contagem.
 - **A correção.** A [ADR-007](docs/adrs/ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md) diz que a busca "só encontra o commit do documento, `fd9a487`, além dos commits desta própria reconstrução", e adota o Slack de 2021 e o código (`routes/api.php`, REST) como fonte. O que o código prova não muda: o código nunca teve GraphQL. O índice (`docs/adrs/README.md`, descartado D10) e o mapa (`docs/adrs/_mapa.md:65`) traziam a frase mais curta, sem a ressalva, e `5cb2f1c` os alinhou com a ADR-007.
 

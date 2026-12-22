@@ -39,7 +39,7 @@ No HEAD, `app/Models/Paciente.php` tem `'cpf' => 'encrypted'` e gera o `cpf_hash
 
 - Quem olha a tabela diretamente vê só o texto embaralhado; só a aplicação, com a chave, lê (e-mail da DPO, ponto 1).
 - A busca por CPF continua funcionando, comparando o `cpf_hash` (ponto 3).
-- Cumpre a condição que a ata de 2022-05-20 impôs à unificação dos schemas: ela "só começa depois" de a criptografia estar em produção (ADR-013).
+- Cumpre a parte dos casts e do `cpf_hash` da condição que a ata de 2022-05-20 impôs à unificação dos schemas (ela "só começa depois" de a criptografia estar em produção, ADR-013): os dois estão em produção desde 2022-05-17, segundo a ata. A condição também exige os dados existentes convertidos em todos os schemas, e nenhuma fonte confirma isso (ver Needs Input).
 
 ### Negativas
 

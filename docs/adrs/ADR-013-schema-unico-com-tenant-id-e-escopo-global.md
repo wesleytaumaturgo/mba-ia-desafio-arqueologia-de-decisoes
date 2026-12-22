@@ -69,10 +69,10 @@ No Slack, em 2022-06-27 (segunda-feira) 09:10, Thiago: "janela de sábado conclu
 
 ## Divergências entre fontes
 
-- **Motivo da unificação.** A ata e o postmortem dizem que o motivo é o deploy (tempo de migration crescente e estado misto), e a ata registra que Rafael pediu para não vender a mudança como economia. No Slack de 2023-10-17, Helena Duarte diz que "a unificação do banco foi pra economizar no RDS", e Thiago confirma que a conta caiu. Adotados a ata e o postmortem: são contemporâneos da decisão, listam os participantes e dizem expressamente que a economia não foi o motivo. O Slack de 2023 descreve um efeito, e quem o confirmou, Thiago, é quem o chamou de efeito colateral na reunião.
+- **Motivo da unificação.** A ata diz que o motivo é o deploy (tempo de migration crescente e estado misto) e registra que Rafael pediu para não vender a mudança como economia. No Slack de 2023-10-17, Helena Duarte diz que "a unificação do banco foi pra economizar no RDS", e Thiago confirma que a conta caiu. Adotada a ata: só ela diz que a economia não foi o motivo e lista os participantes da decisão. O postmortem (2022-04-14) é anterior à decisão: mostra o problema do deploy e nada diz de economia. O Slack de 2023 descreve um efeito, e quem o confirmou, Thiago, é quem o chamou de efeito colateral na reunião.
 - **Data.** A decisão é da ata (2022-05-20); os commits de implementação são de 2022-06-07 a 2022-08-09. Adotada a data da ata, que registra a escolha.
 - **Jobs com `tenant_id` no payload.** A ata prevê que "os jobs carregam o `tenant_id` no payload". No HEAD, o job `app/Jobs/EnviarLembreteAgendamento.php` recebe só `agendamentoId` no construtor e carrega o tenant pela relação do agendamento. Adotado o código para o estado atual; a ata registra a intenção de 2022.
-- **Dia da janela.** A ata diz "sábado, previsão fim de junho"; o Slack de segunda-feira 2022-06-27 diz "janela de sábado concluída", e `827b1b7` é de 2022-06-28. O sábado anterior ao Slack é 2022-06-25 pelo calendário, mas nenhuma fonte registra o dia; é inferência.
+- **Dia da janela.** A ata marca a janela para um sábado, com previsão para o fim de junho; o Slack de segunda-feira 2022-06-27 diz "janela de sábado concluída", e `827b1b7` é de 2022-06-28. O sábado anterior ao Slack é 2022-06-25 pelo calendário, mas nenhuma fonte registra o dia; é inferência.
 
 ## Needs Input
 

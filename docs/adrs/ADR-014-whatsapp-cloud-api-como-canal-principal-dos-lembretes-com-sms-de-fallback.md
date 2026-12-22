@@ -8,7 +8,7 @@
 
 ## Contexto
 
-Desde 2020 as clínicas pediam WhatsApp ("muitas pedem WhatsApp, mas sei que isso é mais complicado", Helena Duarte, `contexto/slack/arquitetura.md`, 2020-03-10 10:06). Na época foi escolhido o SMS (ADR-005), com uma interface `CanalLembrete` para que o WhatsApp entrasse depois como "mais uma implementação" (ADR-006). Rafael Lima descreveu o SMS, em 2023, como "caro por mensagem", e o paciente "lê muito menos" do que no WhatsApp (`contexto/slack/geral.md`, 2023-09-12 10:18).
+Desde 2020 as clínicas pediam WhatsApp ("muitas pedem WhatsApp, mas sei que isso é mais complicado", Helena Duarte, `contexto/slack/arquitetura.md`, 2020-03-10 10:06). Na época foi escolhido o SMS (ADR-005), com uma interface `CanalLembrete` para que o WhatsApp entrasse depois ("quando vier whatsapp é só mais uma", Rafael Lima, `contexto/slack/arquitetura.md:57`, 2020-03-10 10:24; ADR-006). Rafael Lima descreveu o SMS, em 2023, como "caro por mensagem", e o paciente "lê muito menos" do que no WhatsApp (`contexto/slack/geral.md`, 2023-09-12 10:18).
 
 O registro da decisão é o anúncio de Rafael em 2023-09-12 10:00: "a partir de hoje o WhatsApp é o canal principal dos lembretes em todas as clínicas. SMS fica de fallback", depois de um piloto de 40 clínicas em julho e agosto, no qual "faltas caíram de 18% pra 11%" (10:00 e 10:02).
 

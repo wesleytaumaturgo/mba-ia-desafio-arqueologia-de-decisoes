@@ -4,7 +4,7 @@
 - **Data:** 2021-02-17
 - **Relações:**
   - Depends on: [ADR-007: API REST versionada na URL (`/api/v1`) dentro do mesmo monólito](ADR-007-api-rest-versionada-na-url-no-mesmo-monolito.md)
-  - Depends on: [ADR-002: Isolamento dos dados por schema Postgres por clínica](ADR-002-isolamento-por-schema-postgres-por-clinica.md). Fonte: `contexto/slack/arquitetura.md:95` ("no schema da clínica. o app manda o slug da clínica no login e no header X-Clinica, e o middleware ajusta o search_path antes do sanctum"): a tabela de tokens fica no schema da clínica.
+  - Depends on: [ADR-002: Isolamento dos dados por schema Postgres por clínica](ADR-002-isolamento-por-schema-postgres-por-clinica.md). Fonte: `contexto/slack/arquitetura.md:95` ("no schema da clínica. o app manda o slug da clínica no login e no header X-Clinica, e o middleware ajusta o search_path antes do sanctum"): a tabela de tokens ficava no schema da clínica.
   - Amended by: [ADR-013: Schema único com `tenant_id` e escopo global, no lugar de um schema por clínica](ADR-013-schema-unico-com-tenant-id-e-escopo-global.md). A parte dos tokens no schema da clínica com o header `X-Clinica` deixou de valer. Fontes: `contexto/atas/2022-05-20-reuniao-tenancy.md:81` e o commit `9356b12`.
 
 ## Contexto
@@ -18,7 +18,7 @@ A API do app do paciente (ADR-007) precisava de autenticação própria: até en
 
 ## Decisão
 
-"Fechado: REST, /api/v1, Sanctum com um token por dispositivo" (Rafael, 2021-02-17 10:30). A tabela `personal_access_tokens` fica no schema da clínica: como o paciente faz login antes de o sistema saber a clínica, o app manda o slug da clínica no login e no header `X-Clinica`, e o middleware ajusta o `search_path` antes do Sanctum (Rafael, 2021-02-18 15:20, em resposta à pergunta de Beatriz às 15:12).
+"Fechado: REST, /api/v1, Sanctum com um token por dispositivo" (Rafael, 2021-02-17 10:30). Na decisão de 2021, a tabela `personal_access_tokens` ficava no schema da clínica: como o paciente fazia login antes de o sistema saber a clínica, o app mandava o slug da clínica no login e no header `X-Clinica`, e o middleware ajustava o `search_path` antes do Sanctum (Rafael, 2021-02-18 15:20, em resposta à pergunta de Beatriz às 15:12). Esse arranjo acabou em `9356b12` (ADR-013).
 
 Implementação nos commits:
 
@@ -37,7 +37,7 @@ No HEAD, laravel/sanctum está no `composer.json` e a rota de login está em `ro
 
 ### Negativas
 
-- O login depende de o app informar a clínica (slug e header `X-Clinica`) antes de o sistema saber quem é o paciente (Slack, 2021-02-18 15:12 e 15:20), porque os tokens ficavam no schema da clínica (ADR-002).
+- O login dependia de o app informar a clínica (slug e header `X-Clinica`) antes de o sistema saber quem era o paciente (Slack, 2021-02-18 15:12 e 15:20), porque os tokens ficavam no schema da clínica (ADR-002). O uso do header acabou em `9356b12` (ADR-013); o slug continua sendo pedido no `POST /api/v1/auth/token`.
 
 ## Evidências
 

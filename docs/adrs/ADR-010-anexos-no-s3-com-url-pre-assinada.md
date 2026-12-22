@@ -10,7 +10,7 @@
 
 Em 2019, os anexos (exames e documentos enviados pela recepção) ficavam no disco local do servidor, em storage/app/anexos, e o download passava pelo Laravel (`GET /anexos/{id}`), que conferia o login antes de entregar o arquivo (`docs/ARQUITETURA.md`, seção Anexos; `33e9bfb`, 2019-06-07, "upload de anexos no agendamento").
 
-Em 2021-08-09, Thiago Fonseca subiu a segunda instância da aplicação atrás do balanceador. No dia seguinte, a Clínica Movimento relatou que "o anexo sumiu": o exame subido de manhã dava 404 ao abrir, reproduzível "uma vez sim, uma vez não". Juliana Prado explicou: o anexo vai para storage/app/anexos, disco local do servidor, e "upload caiu numa instância e o download na outra" (`contexto/slack/arquitetura.md`, 2021-08-10 09:12 a 10:45). Rafael Lima mandou tirar a segunda instância por enquanto e Thiago a removeu (10:50 e 10:51).
+Em 2021-08-09, Thiago Fonseca subiu a segunda instância da aplicação atrás do balanceador. No dia seguinte, a Clínica Movimento relatou que "o anexo sumiu": o exame subido de manhã dava 404 ao abrir, reproduzível "uma vez sim uma vez não". Juliana Prado explicou: o anexo vai para storage/app/anexos, disco local do servidor, e "upload caiu numa instância e o download na outra" (`contexto/slack/arquitetura.md`, 2021-08-10 09:12 a 10:45). Rafael Lima mandou tirar a segunda instância por enquanto e Thiago a removeu (10:50 e 10:51).
 
 ## Opções consideradas
 

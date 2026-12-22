@@ -32,7 +32,7 @@ Implementação:
 
 ### Positivas
 
-- Expectativa, não resultado medido: a premissa das clínicas era que o paciente não lê e-mail e leria o SMS (Slack, 2020-03-10 10:02 a 10:06). As fontes de 2020 não trazem número posterior de faltas que confirme isso; o único número comparável vem de 2023 e é do piloto do WhatsApp (faltas de 18% para 11%, Slack #geral, 2023-09-12 10:02), em outra decisão. Ver Needs Input.
+- Expectativa, não resultado medido: as clínicas diziam que o paciente não lê e-mail e pediam SMS (Slack, 2020-03-10 10:02 a 10:06); que o SMS seria mais lido é inferência. Há um número com SMS: 18% de faltas nas 40 clínicas do piloto de 2023 ("o SMS é o 18% do piloto", `contexto/slack/geral.md:94`). Os 22% de fevereiro de 2020 são de uma única clínica, a Odonto Vila Mariana, e nenhuma fonte diz se ela estava entre as 40 do piloto; falta a taxa de antes do SMS nas 40. Ver Needs Input.
 
 ### Negativas
 
@@ -54,6 +54,6 @@ Implementação:
 ## Needs Input
 
 - Custo por SMS: Marcos prometeu uma planilha ("uns centavos, te mando a planilha") que não está no material exportado. Falta saber o valor e o volume usados na conta.
-- Critério para escolher o canal por clínica: foi adiado ("um canal pra todo mundo, no .env") e nenhuma fonte diz se foi retomado.
+- Critério para escolher o canal por clínica: foi adiado ("um canal pra todo mundo, configurado no .env") e nenhuma fonte diz se foi retomado.
 - Não há registro de comparação com outros provedores de SMS além do Twilio.
-- Se o SMS reduziu as faltas: nenhuma fonte de 2020 em diante mede a taxa de faltas depois da troca. Falta saber a taxa antes e depois, por clínica.
+- Se o SMS reduziu as faltas: o número com SMS é o de 18% nas 40 clínicas do piloto (`contexto/slack/geral.md:94`); os 22% de fevereiro de 2020 são de uma única clínica, a Odonto Vila Mariana (`contexto/slack/arquitetura.md:47`), e nenhuma fonte diz se ela estava entre as 40 do piloto. Falta a taxa de antes do SMS nas 40.
