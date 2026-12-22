@@ -48,4 +48,4 @@ O primeiro commit do repositório (`c5c258b`, 2019-04-01, "projeto inicial (lara
 ## Needs Input
 
 - Nenhum item estrutural. A ata traz decisão, alternativa e motivos.
-- A ata cita Postgres, VPS e SMTP do provedor como "outros pontos de stack" sem alternativas nem motivos; por isso não são decisões registradas aqui.
+- A ata cita Postgres, VPS e SMTP do provedor como "outros pontos de stack" sem alternativas nem motivos; por isso não são decisões registradas aqui. O Postgres está avaliado como [D15 no índice](README.md#candidatos-descartados); a VPS é contexto da [ADR-009](ADR-009-migracao-da-vps-para-a-aws.md); o SMTP era "por enquanto" (`contexto/atas/2019-04-02-kickoff-tecnico.md:49`).

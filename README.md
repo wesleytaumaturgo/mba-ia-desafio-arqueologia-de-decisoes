@@ -36,6 +36,9 @@ Ferramentas sem IA, usadas para conferir o que a IA afirmou:
 | **git** | Fonte primária e árbitro: `git log`, `git show`, `git cat-file -e` (o hash existe), `git log -S` e `-G` (quando um termo entrou ou saiu), `git ls-files` (o caminho existe no HEAD). |
 | **PlantUML com a biblioteca C4** | `java -jar plantuml.jar -checkonly "docs/c4/*.puml"` para saber se compila, e `-tpng` para gerar o PNG e ver o desenho. |
 | **Mermaid** | Parse do bloco do índice e renderização num navegador headless, para ver o desenho e comparar as setas com os metadados das ADRs. |
+| **Script próprio de conferência** | Confere hashes, caminhos, metadados das ADRs, as relações entre elas e o Mermaid do índice. |
+
+Um orquestrador próprio, programa sem IA, dispara as sessões `claude -p`, distribui as etapas e roda as conferências. O orquestrador e o script de conferência não acompanham o repositório.
 
 Limites do que se sabe aqui: o repositório não guarda a conversa completa de cada rodada. Dois pedidos reais aparecem na seção [Prompts](#prompts); o restante do que está contado vem dos commits e dos textos de entrega. Quem clona confere o que o repositório traz: hashes, caminhos e os `.puml`.
 
@@ -45,7 +48,7 @@ A ordem é a do trabalho, um commit por etapa, todos por cima da base, sem rebas
 
 1. **Inventário das fontes e mapa de candidatos, `7709e60`.** Leitura nesta ordem: `contexto/LEIA-ME.md` (diz o que se perdeu), `docs/ARQUITETURA.md` (2019), `docs/postmortems/2022-04-12-deploy-travado.md`, as duas atas, o e-mail da DPO, os dois canais do Slack, o `git log` completo e o código no HEAD. Saída: [`docs/adrs/_mapa.md`](docs/adrs/_mapa.md), com cada candidato, a janela (primeiro registro até o último commit que implementa) e a triagem pelos 3 Es.
 2. **ADRs de 2019 a 2021, `c3bcf76`**: ADR-001 a ADR-011.
-3. **ADRs de 2022 a 2025 e relações, `c6cc069`**: ADR-012 a ADR-014, mais os pares `supersedes`/`superseded by` e `amends`/`amended by` nas duas pontas.
+3. **ADRs de 2022 e 2023 e relações, `c6cc069`**: ADR-012 a ADR-014, mais os pares `supersedes`/`superseded by` e `amends`/`amended by` nas duas pontas.
 4. **Índice, Mermaid e descartados, `0c41d16`**: [`docs/adrs/README.md`](docs/adrs/README.md).
 5. **HLD do sistema no HEAD, `b4fab11`**: [`docs/HLD.md`](docs/HLD.md), conferido no código e no `docker-compose.yml`.
 6. **C4 níveis 1 a 3, `b27da42`**: [`docs/c4/`](docs/c4/), compilando com PlantUML.
@@ -53,7 +56,7 @@ A ordem é a do trabalho, um commit por etapa, todos por cima da base, sem rebas
 
 Com as entregas no lugar, vieram as rodadas de correção. Elas nasceram de revisão humana, de QA e de auditorias independentes que releram as ADRs, o HLD e o C4 contra as fontes, e entraram sempre por cima da base, sem reescrever histórico:
 
-8. **Correção dos resíduos de contagem e da ressalva do GraphQL, `5cb2f1c`.** Veio do QA e da primeira auditoria independente. O erro 2 e o erro 3 abaixo são desta rodada.
+8. **Correção dos resíduos de contagem e da ressalva do GraphQL, `5cb2f1c`.** Veio do QA e da primeira auditoria independente. O erro 2 e o erro 3 abaixo foram achados no fechamento do README (`6a610ca`), que os registrou como pendentes, e corrigidos nesta rodada.
 9. **Relações entre ADRs que as fontes sustentam e faltavam, `9b1147d`.** O erro 4 abaixo.
 10. **Datas, implementação e Needs Input conforme as fontes, `5aa6953`.** Nova leitura de cada ADR contra a fonte.
 11. **HLD e C4 com o HEAD certo e caminhos completos, e o README com o erro achado pela auditoria, `951a783`.**
@@ -61,16 +64,17 @@ Com as entregas no lugar, vieram as rodadas de correção. Elas nasceram de revi
 13. **README e mapa só com o que o desafio pede, `5738eab`.** Tirou deste README e do `_mapa.md` o que dizia respeito às ferramentas internas de quem conduziu, deixando só o que o enunciado pede.
 14. **Reversão da ADR-015 e correções de uma auditoria posterior, `42d8728`.** A auditoria mostrou que a ADR-015 registrava como decisão a limpeza de código sem uso: desde `16d93d2` (2023-09-12) a cadeia de canais não monta o e-mail, e `5b4aca3` só apaga o arquivo, sem mudar o comportamento. A remoção voltou aos descartados (D11). A mesma rodada corrigiu a expiração dos tokens e a revogação na ADR-008, os níveis 2 e 3 do C4 e trechos do HLD.
 15. **Correções de mais uma auditoria contra as fontes, `4941e5d`.** Ajustou a duração do experimento do Meilisearch no índice e no mapa, a leitura de `LEMBRETES_CANAL` na ADR-005, a história do canal de e-mail na ADR-014, a repetição possível do lembrete no HLD (risco R13), o protocolo e o download do anexo no C4 e no desenho do HLD, e trechos deste README e do mapa.
-16. **Correções da auditoria seguinte.** Ajustou no HLD a cifra da sessão, a fila de lembretes, os logs e os riscos (com o R14, do papel do usuário); no C4 nível 3, as relações dos componentes; nas ADRs, no índice e no mapa, citações literais, atribuição de fontes e relações; e trechos deste README.
+16. **Correções da auditoria seguinte, `4c0d871`.** Ajustou no HLD a cifra da sessão, a fila de lembretes, os logs e os riscos (com o R14, do papel do usuário); no C4 nível 3, as relações dos componentes; nas ADRs, no índice e no mapa, citações literais, atribuição de fontes e relações; e trechos deste README.
+17. **Correções de outra auditoria.** Completou neste README as ferramentas sem IA e a origem dos pedidos, incluiu o D15 (Postgres) nos descartados, acrescentou os avisos de dependência nas ADRs 004, 006 e 007, ligou a ADR-001 ao D15 e desenhou no C4 nível 3 a leitura da fila pelo worker.
 
 Duas escolhas de método:
 
-- **Triagem antes de escrever.** Os 28 candidatos do mapa passaram pela regra dos 3 Es (estrutural, evidente, estável): 14 viraram ADR e 14 ficaram como descartados, no índice, cada um com evidência e justificativa. Em `cf3a155` o D11 (a remoção do canal de e-mail) passou de descartado a ADR-015. Uma auditoria posterior reverteu: o e-mail já não era montado desde `16d93d2`, e `5b4aca3` só apaga o arquivo sem uso, o que falha em Estrutural. Valem 14 ADRs e 14 descartados. Casos como o experimento do Meilisearch (revertido em `a9de541`) ou a troca do php-cs-fixer pelo Pint não são matéria de ADR.
+- **Triagem antes de escrever.** Os 28 candidatos iniciais do mapa passaram pela regra dos 3 Es (estrutural, evidente, estável): 14 viraram ADR e 14 ficaram como descartados, no índice, cada um com evidência e justificativa. Em `cf3a155` o D11 (a remoção do canal de e-mail) passou de descartado a ADR-015. Uma auditoria posterior reverteu: o e-mail já não era montado desde `16d93d2`, e `5b4aca3` só apaga o arquivo sem uso, o que falha em Estrutural. Na etapa 17 entrou o D15 (Postgres como banco): valem 14 ADRs e 15 descartados. Casos como o experimento do Meilisearch (revertido em `a9de541`) ou a troca do php-cs-fixer pelo Pint não são matéria de ADR.
 - **Fonte contra fonte.** O `docs/ARQUITETURA.md` (julho de 2019) descreve Laravel 5.8, VPS, anexos em disco e GraphQL como próximo passo. Nada disso vale como estado atual: o documento só foi usado como rastro de 2019 e o estado de hoje veio do código.
 
 ## Prompts
 
-Os dois blocos abaixo são pedidos escritos por quem conduziu o trabalho. O primeiro é um pedido de correção ao agente redator (resumido do pedido real); o segundo é a devolução ao agente de QA. Os pedidos das etapas anteriores não ficaram guardados no repositório e por isso não são reproduzidos.
+Os dois blocos abaixo são pedidos escritos por quem conduziu o trabalho. O primeiro é um pedido de correção ao agente redator (resumido do pedido real); o segundo é a devolução ao agente de QA. Os pedidos das etapas 1 a 6 não ficaram guardados no repositório; trechos do pedido da etapa 7 estão na primeira versão deste arquivo (`6a610ca`).
 
 Pedido de correção ao agente redator:
 
@@ -148,7 +152,7 @@ Cada item traz a evidência (o comando e a saída que mostraram o erro), a corre
 | Ordem | Arquivo | O que é | Quando ler |
 |---|---|---|---|
 | 1 | Este `README.md` | Como o trabalho foi conduzido | Para saber o que confiar e o que não |
-| 2 | [`docs/adrs/README.md`](docs/adrs/README.md) | Linha do tempo das 14 ADRs, grafo Mermaid das relações e os 14 candidatos descartados com justificativa pelos 3 Es | Para a visão geral das decisões |
+| 2 | [`docs/adrs/README.md`](docs/adrs/README.md) | Linha do tempo das 14 ADRs, grafo Mermaid das relações e os 15 candidatos descartados com justificativa pelos 3 Es | Para a visão geral das decisões |
 | 3 | [`docs/adrs/`](docs/adrs/) (`ADR-001` a `ADR-014`) | Uma decisão por arquivo, em MADR: contexto, opções, decisão, consequências, Needs Input, divergências, hashes e caminhos | Para o porquê de cada decisão |
 | 4 | [`docs/HLD.md`](docs/HLD.md) | O sistema como está no HEAD: objetivo técnico, arquitetura geral, componentes, fluxo de requisição, modelo de dados, interfaces públicas, escalabilidade, segurança, observabilidade e riscos, com links para as ADRs vigentes | Para entender o sistema de hoje |
 | 5 | [`docs/c4/horalis-c1.puml`](docs/c4/horalis-c1.puml), [`c2`](docs/c4/horalis-c2.puml), [`c3`](docs/c4/horalis-c3.puml) | C4 níveis 1 (contexto), 2 (contêineres do `docker-compose.yml`) e 3 (componentes da aplicação) | Para ver o desenho; compilam com PlantUML |

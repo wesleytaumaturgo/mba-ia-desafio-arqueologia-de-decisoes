@@ -57,6 +57,7 @@ Rel(scheduler, comando, "Executa a cada 10 minutos", "schedule:work, app/Console
 Rel(comando, modelos, "Seleciona os agendamentos", "Eloquent")
 Rel(comando, job, "Despacha na fila notificacoes", "dispatch, fila Laravel")
 Rel(worker, job, "Executa", "queue:work")
+Rel(worker, redis, "Consome a fila notificacoes", "protocolo Redis")
 Rel(job, canais, "Envia o lembrete", "interface CanalLembrete")
 Rel(job, modelos, "Relê o agendamento e grava lembrete_enviado_em", "Eloquent")
 Rel(admin, cripto, "Cifra dados antigos e gera cpf_hash", "chamada PHP")

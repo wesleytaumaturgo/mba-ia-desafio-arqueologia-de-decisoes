@@ -5,6 +5,8 @@
 - **Relações:**
   - Supersedes: [ADR-003: Envio síncrono dos lembretes dentro do comando agendado](ADR-003-envio-sincrono-dos-lembretes-no-comando-agendado.md)
 
+A [ADR-011](ADR-011-sessoes-no-redis.md) declara que depende desta.
+
 ## Contexto
 
 Em 2020-02-11, a Clínica Movimento reclamou de lembretes duplicados ou triplicados. Marcos Teixeira achou no log que o `lembretes:enviar` das 18h levou 14 minutos para rodar; com o cron a cada 10 minutos, duas execuções pegavam os mesmos agendamentos. Juliana Prado explicou que o envio era síncrono, com uma conexão SMTP por e-mail, e que o SMTP da VPS ficava lento à tarde (`contexto/slack/arquitetura.md`, 2020-02-11 09:14 a 09:22). Rafael Lima decidiu tirar o envio de dentro do comando, com `withoutOverlapping` entrando junto, e Marcos sugeriu fila; Rafael respondeu "provavelmente. amanhã a gente fecha" (09:33 a 09:36).

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Data:** 2020-03-10
-- **Relações:** nenhuma
+- **Relações:** nenhuma. A [ADR-005](ADR-005-sms-via-twilio-como-canal-dos-lembretes.md) e a [ADR-014](ADR-014-whatsapp-cloud-api-como-canal-principal-dos-lembretes-com-sms-de-fallback.md) declaram que dependem desta.
 
 ## Contexto
 

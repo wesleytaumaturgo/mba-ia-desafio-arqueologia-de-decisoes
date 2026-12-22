@@ -47,7 +47,7 @@ Sem rastro nenhum: motivo da ida para a AWS, motivo do Sentry, motivo do refacto
 
 Duas ADRs por data (001/002, 005/006, 007/008, 010/011) são decisões distintas tomadas na mesma conversa. Onde a fonte não traz alternativa (006, 010 e 011), a ADR registra Needs Input.
 
-## 3. Descartados (14)
+## 3. Descartados (15)
 
 Nenhum vira ADR em nenhum status. O índice leva estes com a justificativa dos 3 Es.
 
@@ -67,6 +67,7 @@ Nenhum vira ADR em nenhum status. O índice leva estes com a justificativa dos 3
 | D12 | Funcionalidades de produto: teleconsulta, lista de espera, relatório de faltas, convênio, feriados | `e28ebbc` (2020-03-24), `7af58ab` (2023-08-08), `da7e7f6` (2024-02-06), `bc6e413` (2022-04-11), `20ed8e7` (2019-10-16). Caminhos: `app/Models/ListaEspera.php`, `app/Console/Commands/RelatorioFaltas.php`, `config/feriados.php` | commits; postmortem (convênio) | Não | Sim | Sim | Funcionalidade, não arquitetura |
 | D13 | Manutenção de imagens e do ambiente de dev (postgres 13→15→16, redis 7, mailhog removido, tags fixas, entrypoint) | `ea99585` (2022-01-18), `3962b4f` (2023-04-11), `c83bd4a` (2024-05-14), `9ca4b39` (2024-06-11), `eff7ee9` (2025-03-11), `23ac85a` (2025-07-08), `989d7cc` (2025-11-18). Caminhos: `docker-compose.yml`, `docker/entrypoint.sh` | Slack #arquitetura 2025-03-11 | Não | Sim | Não: troca de versão | Manutenção; o estado atual vai para o HLD |
 | D14 | Health check e scheduler em contêiner próprio | `d93c79b` (2021-06-15), `3f8c39d` (2021-06-22). Caminhos: `docker-compose.yml`, `routes/web.php`, o teste `HealthTest` | só commits | Não: detalhe de funcionamento em produção | Parcial: sem rastro do porquê | Sim | A ADR-009 cita os dois commits como evidência marcada como inferência; nenhuma fonte os liga à AWS |
+| D15 | Postgres como banco de dados | `c5c258b` (2019-04-01) → HEAD. Caminho: `config/database.php` | ata 2019-04-02 (`contexto/atas/2019-04-02-kickoff-tecnico.md:47`, "o Rafael já deixou configurado") | Sim | Parcial: há o estado configurado, mas nenhuma fonte registra a escolha, as alternativas nem o motivo | Sim: segue no HEAD | Falha em Evidente; falta saber por que Postgres e o que mais foi avaliado. Não é o D13 (troca de versão da imagem) nem a ADR-002 (schema por clínica) |
 
 Não viram ADR à parte as alternativas rejeitadas dentro de cada decisão (database/SQS na fila, JWT, versão no header, banco por clínica, RLS, BSP de WhatsApp): são "opções consideradas" da ADR a que pertencem.
 

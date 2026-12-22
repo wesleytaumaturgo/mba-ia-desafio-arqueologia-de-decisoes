@@ -5,6 +5,8 @@
 - **Relações:**
   - Depends on: [ADR-001: Monólito Laravel com telas em Blade, sem front-end separado](ADR-001-monolito-laravel-com-blade-sem-front-separado.md). Fonte: `contexto/slack/arquitetura.md:82` ("a api mora no mesmo monolito, em routes/api.php").
 
+A [ADR-008](ADR-008-autenticacao-da-api-com-sanctum-token-por-dispositivo.md) declara que depende desta.
+
 ## Contexto
 
 Em 2021-02-17, Rafael Lima e Beatriz Nogueira fecharam o escopo do app do paciente: ver horários livres, marcar, ver os agendamentos e cancelar. Beatriz precisaria de uma API, e, como ela mesma lembrou, "hoje tudo é Blade" (`contexto/slack/arquitetura.md`, 2021-02-17 10:00 a 10:02). Em 2019, o app do paciente estava fora do MVP (`contexto/atas/2019-04-02-kickoff-tecnico.md`, seção 1) e o documento de arquitetura previa, nos "Próximos passos", "App do paciente em React Native, consumindo uma API GraphQL" (`docs/ARQUITETURA.md`).
